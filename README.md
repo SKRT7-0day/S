@@ -6,7 +6,7 @@
 
 **A fast, personal link-in-bio site built with Google's Material 3 Expressive design.**
 
-<a href="https://s.skrt7.workers.dev"><img src="docs/icons/open.svg" width="18" height="18" alt=""> **Open the live site**</a>
+<a href="https://s.skrt7.workers.dev"><img src="https://api.iconify.design/material-symbols/open-in-new.svg?color=%231a73e8" width="18" height="18" alt=""> **Open the live site**</a>
 
 <br>
 
@@ -23,19 +23,19 @@
 
 <br>
 
-## <img src="docs/icons/info.svg" width="22" height="22" alt=""> About
+## <img src="https://api.iconify.design/material-symbols/info.svg?color=%231a73e8" width="22" height="22" alt=""> About
 
 SKRT7 gathers my social profiles, projects and experiments on one clean page. There is no framework and no build step: every page is a single self-contained HTML file, so the site loads quickly and is easy to maintain.
 
 <br>
 
-## <img src="docs/icons/bolt.svg" width="22" height="22" alt=""> Features
+## <img src="https://api.iconify.design/material-symbols/bolt.svg?color=%231a73e8" width="22" height="22" alt=""> Features
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### <img src="docs/icons/palette.svg" width="20" height="20" alt=""> Design
+### <img src="https://api.iconify.design/material-symbols/palette.svg?color=%231a73e8" width="20" height="20" alt=""> Design
 - Material 3 Expressive shapes, colours and motion
 - Light and dark mode that follows the device
 - Theme colour picker, saved in the browser
@@ -44,7 +44,7 @@ SKRT7 gathers my social profiles, projects and experiments on one clean page. Th
 </td>
 <td width="50%" valign="top">
 
-### <img src="docs/icons/person.svg" width="20" height="20" alt=""> Accounts
+### <img src="https://api.iconify.design/material-symbols/person.svg?color=%231a73e8" width="20" height="20" alt=""> Accounts
 - Sign up with a username, email and password
 - Password reset by email
 - Account button on every page, showing your avatar
@@ -55,7 +55,7 @@ SKRT7 gathers my social profiles, projects and experiments on one clean page. Th
 <tr>
 <td width="50%" valign="top">
 
-### <img src="docs/icons/forum.svg" width="20" height="20" alt=""> Community
+### <img src="https://api.iconify.design/material-symbols/forum.svg?color=%231a73e8" width="20" height="20" alt=""> Community
 - Public comments wall with likes
 - Discord server directory with search
 - Add your own server to the list
@@ -63,7 +63,7 @@ SKRT7 gathers my social profiles, projects and experiments on one clean page. Th
 </td>
 <td width="50%" valign="top">
 
-### <img src="docs/icons/game.svg" width="20" height="20" alt=""> Game
+### <img src="https://api.iconify.design/material-symbols/sports-esports.svg?color=%231a73e8" width="20" height="20" alt=""> Game
 - Small browser game with its own Discord login
 - Upgrades and saved progress
 
@@ -73,33 +73,33 @@ SKRT7 gathers my social profiles, projects and experiments on one clean page. Th
 
 <br>
 
-## <img src="docs/icons/apps.svg" width="22" height="22" alt=""> Pages
+## <img src="https://api.iconify.design/material-symbols/apps.svg?color=%231a73e8" width="22" height="22" alt=""> Pages
 
 | | Page | Purpose |
 |---|---|---|
-| <img src="docs/icons/home.svg" width="18" height="18" alt=""> | `index.html` | Home: profile, links and live Discord status |
-| <img src="docs/icons/code.svg" width="18" height="18" alt=""> | `projects.html` | Projects and the Discord server directory |
-| <img src="docs/icons/science.svg" width="18" height="18" alt=""> | `science.html` | Science and experiments |
-| <img src="docs/icons/forum.svg" width="18" height="18" alt=""> | `comments.html` | Comments wall |
-| <img src="docs/icons/game.svg" width="18" height="18" alt=""> | `game.html` | The game |
-| <img src="docs/icons/info.svg" width="18" height="18" alt=""> | `about.html` | About me |
-| <img src="docs/icons/person.svg" width="18" height="18" alt=""> | `account.html` | Log in, sign up, reset password, my account |
+| <img src="https://api.iconify.design/material-symbols/home.svg?color=%231a73e8" width="18" height="18" alt=""> | `index.html` | Home: profile, links and live Discord status |
+| <img src="https://api.iconify.design/material-symbols/code.svg?color=%231a73e8" width="18" height="18" alt=""> | `projects.html` | Projects and the Discord server directory |
+| <img src="https://api.iconify.design/material-symbols/science.svg?color=%231a73e8" width="18" height="18" alt=""> | `science.html` | Science and experiments |
+| <img src="https://api.iconify.design/material-symbols/forum.svg?color=%231a73e8" width="18" height="18" alt=""> | `comments.html` | Comments wall |
+| <img src="https://api.iconify.design/material-symbols/sports-esports.svg?color=%231a73e8" width="18" height="18" alt=""> | `game.html` | The game |
+| <img src="https://api.iconify.design/material-symbols/info.svg?color=%231a73e8" width="18" height="18" alt=""> | `about.html` | About me |
+| <img src="https://api.iconify.design/material-symbols/person.svg?color=%231a73e8" width="18" height="18" alt=""> | `account.html` | Log in, sign up, reset password, my account |
 
 <br>
 
-## <img src="docs/icons/cloud.svg" width="22" height="22" alt=""> How it works
+## <img src="https://api.iconify.design/material-symbols/cloud.svg?color=%231a73e8" width="22" height="22" alt=""> How it works
 
 | Layer | Technology |
 |---|---|
-| <img src="docs/icons/cloud.svg" width="16" height="16" alt=""> Hosting | Cloudflare Workers (static assets) |
-| <img src="docs/icons/dns.svg" width="16" height="16" alt=""> API | Cloudflare Workers for comments, likes and the server directory |
-| <img src="docs/icons/person.svg" width="16" height="16" alt=""> Accounts | Supabase Auth with Row Level Security |
-| <img src="docs/icons/security.svg" width="16" height="16" alt=""> Anti-spam | Cloudflare Turnstile and per-visitor rate limits |
-| <img src="docs/icons/palette.svg" width="16" height="16" alt=""> Design | Material 3 tokens, Material Shapes, Google Sans Flex and Readex Pro |
+| <img src="https://api.iconify.design/material-symbols/cloud.svg?color=%231a73e8" width="16" height="16" alt=""> Hosting | Cloudflare Workers (static assets) |
+| <img src="https://api.iconify.design/material-symbols/dns.svg?color=%231a73e8" width="16" height="16" alt=""> API | Cloudflare Workers for comments, likes and the server directory |
+| <img src="https://api.iconify.design/material-symbols/person.svg?color=%231a73e8" width="16" height="16" alt=""> Accounts | Supabase Auth with Row Level Security |
+| <img src="https://api.iconify.design/material-symbols/security.svg?color=%231a73e8" width="16" height="16" alt=""> Anti-spam | Cloudflare Turnstile and per-visitor rate limits |
+| <img src="https://api.iconify.design/material-symbols/palette.svg?color=%231a73e8" width="16" height="16" alt=""> Design | Material 3 tokens, Material Shapes, Google Sans Flex and Readex Pro |
 
 <br>
 
-## <img src="docs/icons/security.svg" width="22" height="22" alt=""> Security
+## <img src="https://api.iconify.design/material-symbols/security.svg?color=%231a73e8" width="22" height="22" alt=""> Security
 
 - Passwords are never stored by the site. They are handled and hashed by Supabase Auth.
 - Public profile data is separate from private account data, and every table uses Row Level Security.
@@ -110,7 +110,7 @@ Found a vulnerability? Please open a private security advisory on this repositor
 
 <br>
 
-## <img src="docs/icons/code.svg" width="22" height="22" alt=""> Run locally
+## <img src="https://api.iconify.design/material-symbols/code.svg?color=%231a73e8" width="22" height="22" alt=""> Run locally
 
 ```bash
 git clone https://github.com/SKRT7-0day/S.git
