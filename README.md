@@ -1,68 +1,129 @@
-# SKRT7 — Bio Link Page
+<div align="center">
 
-A personal bio/link-in-bio page with live Discord presence integration (via [Lanyard](https://github.com/Phineas/lanyard)), animated UI, and a dark/light theme toggle..
+<img src="icon.svg" alt="SKRT7" width="96" height="96">
 
-🔗 **Live:** [s.skrt7.workers.dev](https://s.skrt7.workers.dev/)
+# SKRT7
 
-![Preview](https://i.postimg.cc/L6CkKvJQ/Picsart-26-07-08-19-02-19-729.jpg)
+**A fast, personal link-in-bio site built with Google's Material 3 Expressive design.**
 
-## Features
+<a href="https://s.skrt7.workers.dev"><img src="docs/icons/open.svg" width="18" height="18" alt=""> **Open the live site**</a>
 
-- 🟢 **Live Discord status** — online / idle / dnd / offline, updates automatically
-- 💬 **Custom status sync** — mirrors your Discord custom status text & emoji in real time
-- 🎨 **Dynamic accent color** — page gradient matches your Discord profile color
-- 🖼️ **Avatar + decoration sync** — pulls your current avatar and avatar decoration from Discord
-- 🌗 **Dark / light theme toggle** with animated sun-moon switch
-- ✨ **Interactive confetti** on hover/touch over the name
-- 🔗 **Social link buttons** (Discord, Instagram, GitHub, YouTube, Spotify, Facebook)
-- 📱 **Fully responsive**, mobile-first design
-- 🔍 **Discord embed support** — rich link preview (Open Graph + Twitter Card meta tags)
+<br>
 
-## Project Structure
+![Hosting](https://img.shields.io/badge/Hosted_on-Cloudflare_Workers-1A73E8?style=flat-square)
+![Design](https://img.shields.io/badge/Design-Material_3_Expressive-1A73E8?style=flat-square)
+![Auth](https://img.shields.io/badge/Accounts-Supabase_Auth-1A73E8?style=flat-square)
+![Stack](https://img.shields.io/badge/Stack-HTML_·_CSS_·_JS-1A73E8?style=flat-square)
 
+<br>
+
+<img src="showcase.jpg" alt="SKRT7 preview" width="720">
+
+</div>
+
+<br>
+
+## <img src="docs/icons/info.svg" width="22" height="22" alt=""> About
+
+SKRT7 gathers my social profiles, projects and experiments on one clean page. There is no framework and no build step: every page is a single self-contained HTML file, so the site loads quickly and is easy to maintain.
+
+<br>
+
+## <img src="docs/icons/bolt.svg" width="22" height="22" alt=""> Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <img src="docs/icons/palette.svg" width="20" height="20" alt=""> Design
+- Material 3 Expressive shapes, colours and motion
+- Light and dark mode that follows the device
+- Theme colour picker, saved in the browser
+- Smooth page transitions and an interactive mascot
+
+</td>
+<td width="50%" valign="top">
+
+### <img src="docs/icons/person.svg" width="20" height="20" alt=""> Accounts
+- Sign up with a username, email and password
+- Password reset by email
+- Account button on every page, showing your avatar
+- Bot protection with Cloudflare Turnstile
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### <img src="docs/icons/forum.svg" width="20" height="20" alt=""> Community
+- Public comments wall with likes
+- Discord server directory with search
+- Add your own server to the list
+
+</td>
+<td width="50%" valign="top">
+
+### <img src="docs/icons/game.svg" width="20" height="20" alt=""> Game
+- Small browser game with its own Discord login
+- Upgrades and saved progress
+
+</td>
+</tr>
+</table>
+
+<br>
+
+## <img src="docs/icons/apps.svg" width="22" height="22" alt=""> Pages
+
+| | Page | Purpose |
+|---|---|---|
+| <img src="docs/icons/home.svg" width="18" height="18" alt=""> | `index.html` | Home: profile, links and live Discord status |
+| <img src="docs/icons/code.svg" width="18" height="18" alt=""> | `projects.html` | Projects and the Discord server directory |
+| <img src="docs/icons/science.svg" width="18" height="18" alt=""> | `science.html` | Science and experiments |
+| <img src="docs/icons/forum.svg" width="18" height="18" alt=""> | `comments.html` | Comments wall |
+| <img src="docs/icons/game.svg" width="18" height="18" alt=""> | `game.html` | The game |
+| <img src="docs/icons/info.svg" width="18" height="18" alt=""> | `about.html` | About me |
+| <img src="docs/icons/person.svg" width="18" height="18" alt=""> | `account.html` | Log in, sign up, reset password, my account |
+
+<br>
+
+## <img src="docs/icons/cloud.svg" width="22" height="22" alt=""> How it works
+
+| Layer | Technology |
+|---|---|
+| <img src="docs/icons/cloud.svg" width="16" height="16" alt=""> Hosting | Cloudflare Workers (static assets) |
+| <img src="docs/icons/dns.svg" width="16" height="16" alt=""> API | Cloudflare Workers for comments, likes and the server directory |
+| <img src="docs/icons/person.svg" width="16" height="16" alt=""> Accounts | Supabase Auth with Row Level Security |
+| <img src="docs/icons/security.svg" width="16" height="16" alt=""> Anti-spam | Cloudflare Turnstile and per-visitor rate limits |
+| <img src="docs/icons/palette.svg" width="16" height="16" alt=""> Design | Material 3 tokens, Material Shapes, Google Sans Flex and Readex Pro |
+
+<br>
+
+## <img src="docs/icons/security.svg" width="22" height="22" alt=""> Security
+
+- Passwords are never stored by the site. They are handled and hashed by Supabase Auth.
+- Public profile data is separate from private account data, and every table uses Row Level Security.
+- Every user-supplied string is escaped before it is shown on a page.
+- Secret keys live only in the server-side Workers, never in the pages.
+
+Found a vulnerability? Please open a private security advisory on this repository instead of a public issue.
+
+<br>
+
+## <img src="docs/icons/code.svg" width="22" height="22" alt=""> Run locally
+
+```bash
+git clone https://github.com/SKRT7-0day/S.git
+cd S
+npx wrangler dev
 ```
-skrt7-bio/
-├── index.html          # Home page (bio, Discord presence, links)
-├── projects.html       # Projects showcase + community Discord server list
-├── about.html          # About Me page
-├── assets/
-│   ├── css/
-│   │   └── style.css   # Shared styling (used by index.html)
-│   └── js/
-│       └── main.js     # Confetti, theme toggle, Discord presence (Lanyard)
-├── images/              # Local image assets (if any)
-└── README.md
-```
 
-> **Note:** `projects.html` and `about.html` are self-contained (their CSS/JS live inline in each file) rather than sharing `assets/`. This keeps each page independent and easy to drop in or remove without affecting the others.
+Or open any `.html` file directly in a browser. Accounts, comments and the server directory need the live APIs, so they only work on the deployed site.
 
-## How it works
+<br>
 
-Live Discord presence is powered by the [Lanyard API](https://github.com/Phineas/lanyard), a free service that exposes real-time Discord presence data.
+<div align="center">
 
-**Requirement:** the Discord account being displayed must be a member of the [Lanyard Discord server](https://discord.gg/lanyard) — Lanyard only tracks presence for members of its own server via the Discord gateway.
+Made by **SKRT7**
 
-The Discord user ID is set in `assets/js/main.js`:
-
-```js
-const DISCORD_ID = "1217944125555474565";
-```
-
-## Deployment
-
-This is a static site — deploy it anywhere that serves static files:
-
-- **Cloudflare Workers / Pages** (currently used)
-- GitHub Pages
-- Netlify / Vercel
-- Any static file host
-
-Just make sure the folder structure stays intact (`assets/css/style.css` and `assets/js/main.js` paths are relative).
-
-## License
-
-Personal project — feel free to fork for inspiration, but please don't republish as-is.
-
----
-
-Made with ❤️ by [SKRT7](https://github.com/SKRT7-0day)
+</div>
