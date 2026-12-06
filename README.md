@@ -17,8 +17,6 @@
 
 <br>
 
-<img src="showcase.jpg" alt="SKRT7 preview" width="720">
-
 </div>
 
 <br>
