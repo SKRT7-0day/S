@@ -498,10 +498,12 @@
   const CAL = 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zM5 8V6h14v2z';
 
   function tint(h) {
-    h = Math.round(Math.max(0, Math.min(360, +h || 217))); const dk = matchMedia('(prefers-color-scheme: dark)').matches, st = document.documentElement.style;
-    const v = dk ? { '--primary': `hsl(${h} 85% 78%)`, '--primary-container': `hsl(${h} 55% 28%)`, '--wave-base': `hsl(${h} 35% 24%)`, '--surface-container': `hsl(${h} 14% 15%)`, '--c-sky': `hsl(${h} 45% 22%)`, '--o-sky': `hsl(${h} 90% 90%)` }
-                 : { '--primary': `hsl(${h} 75% 38%)`, '--primary-container': `hsl(${h} 90% 90%)`, '--wave-base': `hsl(${h} 80% 90%)`, '--surface-container': `hsl(${h} 70% 96%)`, '--c-sky': `hsl(${h} 85% 88%)`, '--o-sky': `hsl(${h} 70% 18%)` };
-    for (const k in v) st.setProperty(k, v[k]);
+    // the owner's colour is only the default: a colour the visitor picks with the palette button wins (it uses :root:root)
+    h = Math.round(Math.max(0, Math.min(360, +h || 217)));
+    const L = `--primary:hsl(${h} 75% 38%);--primary-container:hsl(${h} 90% 90%);--wave-base:hsl(${h} 80% 90%);--surface-container:hsl(${h} 70% 96%);--c-sky:hsl(${h} 85% 88%);--o-sky:hsl(${h} 70% 18%);`;
+    const D = `--primary:hsl(${h} 85% 78%);--primary-container:hsl(${h} 55% 28%);--wave-base:hsl(${h} 35% 24%);--surface-container:hsl(${h} 14% 15%);--c-sky:hsl(${h} 45% 22%);--o-sky:hsl(${h} 90% 90%);`;
+    let st = document.getElementById('pfTint'); if (!st) { st = document.createElement('style'); st.id = 'pfTint'; document.head.appendChild(st); }
+    st.textContent = ':root{' + L + '}@media (prefers-color-scheme: dark){:root{' + D + '}}';
   }
   function render(p) {
     view.removeAttribute('aria-busy');
