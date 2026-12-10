@@ -550,7 +550,10 @@
 
   const seg = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
   const u = (new URLSearchParams(location.search).get('u') || (/^[A-Za-z0-9_]{3,20}$/.test(seg) ? seg : '')).trim().replace(/^@/, '');
-  const CLEAN = false; // set to true once https://your-site/username opens this page
+  // short links (site/username) are used only when the server really serves this page for unknown paths (needs wrangler.jsonc)
+  let CLEAN = false;
+  try { CLEAN = sessionStorage.getItem('skrt_clean') === '1'; } catch (e) {}
+  if (!CLEAN && /^https?:$/.test(location.protocol)) fetch('/__probe', { cache: 'no-store' }).then(r => r.text()).then(t => { if (t.indexOf('skrt-profile-shell') > -1) { CLEAN = true; try { sessionStorage.setItem('skrt_clean', '1'); } catch (e) {} } }).catch(() => {});
   if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) render({ found: false });
   else fetch(SB + '/rest/v1/rpc/get_profile', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ u }) })
     .then(r => { if (!r.ok) throw 0; return r.json(); }).then(render)
