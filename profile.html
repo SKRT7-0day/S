@@ -363,6 +363,7 @@
   .btag.copy:hover{border-radius:12px;background:var(--primary-container)} .btag.copy:active{transform:scale(.94)}
   .joined{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 15px;border-radius:999px;background:var(--surface-container);color:var(--on-surface-variant);font:600 .85rem "Google Sans Flex","Readex Pro",sans-serif}
 
+  .pf-status{display:inline-flex;align-items:center;gap:8px;margin:2px auto 10px;padding:7px 16px;border-radius:999px;background:var(--surface-container);font-weight:700;font-size:.95rem}.pf-status i{width:9px;height:9px;border-radius:50%;background:#34A853}
   /* page templates (the owner picks one; the visitor's light/dark and palette still work) */
   body[data-tpl]:not([data-tpl="default"])::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
   body[data-tpl="aurora"]::before{background:radial-gradient(60% 40% at 12% 8%,hsl(255 90% 80%/.6),transparent 70%),radial-gradient(50% 40% at 92% 28%,hsl(190 90% 75%/.5),transparent 70%),radial-gradient(60% 50% at 50% 100%,hsl(320 85% 80%/.45),transparent 70%)}
@@ -541,6 +542,7 @@
     const hero = el('section', 'hero pf-hero rv show');
     const h1 = el('h1'); h1.append(el('span', 'at', '@'), document.createTextNode(p.username));
     hero.append(stage(avatar(p)), h1);
+    if (typeof p.status === 'string' && p.status.trim()) { const st = el('div', 'pf-status'); st.append(el('i'), document.createTextNode(p.status.trim().slice(0, 32))); hero.append(st); }
     const row = el('div', 'brow');
     (Array.isArray(p.badges) ? p.badges : []).filter(k => BDG[k]).slice(0, 5).forEach(k => { const t = el('span', 'btag'); t.append(badgeSvg(k), document.createTextNode(BDG[k][0])); row.append(t); });
     const dt = p.joined ? new Date(p.joined) : null;

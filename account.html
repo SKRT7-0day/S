@@ -104,6 +104,12 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .tpl i { width: 100%; height: 54px; border-radius: 14px; display: block; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-surface) 12%, transparent); }
 .tpl[aria-pressed="true"] { background: var(--primary-container); color: var(--on-primary-container, var(--on-surface)); box-shadow: inset 0 0 0 2.5px var(--primary); }
 .tpl:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.pg .lrow.one { flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch; } .pg .lrow.one .mini { flex: none; padding: 0 18px; }
+.stw { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+.pg .lrow .mv { all: unset; box-sizing: border-box; flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px; background: var(--card, var(--surface)); cursor: pointer; }
+.pg .lrow .mv:disabled { opacity: .35; cursor: default; } .pg .lrow .mv:not(:disabled):hover { border-radius: 23px; } .pg .lrow .mv:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.pg .lrow .mv svg, .gchip .gmv svg { width: 22px; height: 22px; fill: currentColor; }
+.gchip .gmv { all: unset; cursor: pointer; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; } .gchip .gmv:disabled { opacity: .3; cursor: default; } .gchip .gmv:focus-visible { outline: 2px solid var(--primary); }
 .btn.alt { background: var(--surface-container); color: var(--on-surface); }
 .btn .sp { display: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid currentColor; border-top-color: transparent; animation: spin .7s linear infinite; }
 .btn[data-busy="1"] .sp { display: block; }
@@ -504,6 +510,12 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
         <h2 id="pgT">Your page</h2>
         <p class="hint">A small public page with your bio and links. Links are added by you and are not verified.</p>
         <label class="sr" for="bio" style="position:absolute;left:-9999px">Bio</label>
+        <p class="tip">Username. You can change it once every 30 days, and your old link stops working.</p>
+        <div class="lrow one"><input id="unNew" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New username" placeholder="New username"><button class="mini" id="unBtn" type="button">Change</button></div>
+        <div class="msg" id="mUn" role="alert"></div>
+        <p class="tip">Status, a short line next to your name.</p>
+        <div class="stw" id="stW"></div>
+        <div class="lrow one"><input id="stIn" type="text" maxlength="32" autocomplete="off" aria-label="Status" placeholder="What are you up to?"></div>
         <p class="tip">Page style</p>
         <div class="tplw" id="tplW"></div>
         <textarea id="bio" maxlength="160" placeholder="Say something about you" rows="3"></textarea>
@@ -523,6 +535,8 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
       </section>
       <a class="btn" id="goBack" href="index.html" style="text-decoration:none"><span class="bt">Continue</span></a>
       <button class="btn alt" id="bOut" type="button"><span class="sp"></span><span class="bt">Log out</span></button>
+      <button class="btn alt" id="bOth" type="button"><span class="sp"></span><span class="bt">Log out other devices</span></button>
+      <div class="msg" id="mOth" role="alert"></div>
       <div class="msg" id="mMe" role="alert"></div>
     </div>
   </section>
@@ -772,7 +786,9 @@ function renderGames() {
     const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + g.n);
     x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
     x.onclick = () => { games.splice(i, 1); renderGames(); };
-    c.append(n, x); L.append(c);
+    const mv = document.createElement('button'); mv.type = 'button'; mv.className = 'gmv'; mv.setAttribute('aria-label', 'Move ' + g.n + ' earlier'); mv.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>'; mv.style.transform = 'rotate(-90deg)'; mv.disabled = i === 0;
+    mv.onclick = () => { const t = games[i - 1]; games[i - 1] = games[i]; games[i] = t; renderGames(); };
+    c.append(mv, n, x); L.append(c);
   });
   $('gQ').disabled = games.length >= 6; $('gQ').placeholder = games.length >= 6 ? 'Maximum 6 games' : 'Search a game';
 }
@@ -818,9 +834,12 @@ function addRow(k, h) {
   hint(); sel.onchange = hint;
   const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.setAttribute('aria-label', 'Remove link');
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
-  x.onclick = () => { r.remove(); $('addLink').hidden = false; };
-  r.append(sel, inp, x); $('lrows').append(r); $('addLink').hidden = $('lrows').children.length >= 5;
+  x.onclick = () => { r.remove(); $('addLink').hidden = false; updRows(); };
+  const up = document.createElement('button'); up.type = 'button'; up.className = 'mv'; up.setAttribute('aria-label', 'Move up'); up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>';
+  up.onclick = () => { const p = r.previousElementSibling; if (p) { r.parentNode.insertBefore(r, p); updRows(); } };
+  r.append(sel, inp, up, x); $('lrows').append(r); $('addLink').hidden = $('lrows').children.length >= 5; updRows();
 }
+function updRows() { [...$('lrows').children].forEach((r, i) => { const b = r.querySelector('.mv'); if (b) b.disabled = i === 0; }); }
 function readRows() {
   const out = []; let web = 0;
   for (const r of $('lrows').children) {
@@ -837,6 +856,24 @@ const TPLS = [['default','Classic','linear-gradient(135deg,#D3E3FD,#F8FAFD)'],['
 let pgTheme = 'default';
 function setTheme(t) { pgTheme = TPLS.some(x => x[0] === t) ? t : 'default'; document.querySelectorAll('#tplW .tpl').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === pgTheme))); }
 (function () { const w = $('tplW'); TPLS.forEach(([k, n, bg]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tpl'; b.dataset.t = k; b.setAttribute('aria-pressed', 'false'); const i = document.createElement('i'); i.style.background = bg; b.append(i, document.createTextNode(n)); b.onclick = () => setTheme(k); w.append(b); }); setTheme('default'); })();
+
+['Playing now', 'Chilling', 'Busy', 'Away', 'Coding', 'Sleeping'].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = t; b.onclick = () => { $('stIn').value = t; }; $('stW').append(b); });
+$('unBtn').onclick = async () => {
+  if (!sb || !curUser) return note('mUn', 'Log in first.');
+  const n = $('unNew').value.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(n)) return note('mUn', 'Use 3 to 20 letters, numbers or _.');
+  const b = $('unBtn'); b.disabled = true;
+  try {
+    const { data, error } = await sb.rpc('change_username', { n });
+    if (error || !data) throw error || 0;
+    if (data.ok) {
+      const nm = data.username; $('meName').textContent = nm; $('meHandle').textContent = '@' + nm; $('avLetter').textContent = nm.charAt(0); $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
+      $('unNew').value = ''; saveProfile(nm, hueNow()); note('mUn', 'Done. You are now @' + nm + '.', 'ok');
+    } else note('mUn', { wait: 'You changed it recently. Try again in ' + data.days + ' day' + (data.days === 1 ? '' : 's') + '.', taken: 'That name is not available.', same: 'That is already your name.', invalid: 'Use 3 to 20 letters, numbers or _.', login: 'Log in first.' }[data.error] || 'Could not change it.');
+  } catch (e) { note('mUn', 'Could not change it. Try again in a moment.'); }
+  b.disabled = false;
+};
+$('bOth').onclick = async () => { if (!sb) return; const b = $('bOth'); b.disabled = true; try { const r = await sb.auth.signOut({ scope: 'others' }); if (r && r.error) throw r.error; note('mOth', 'Done. Every other device was logged out.', 'ok'); } catch (e) { note('mOth', 'Could not do that. Try again in a moment.'); } b.disabled = false; };
 $('addLink').onclick = () => addRow('github', '');
 $('visT').onclick = () => setVis(!pgPublic);
 $('pgSave').onclick = async () => {
@@ -844,7 +881,7 @@ $('pgSave').onclick = async () => {
   const rr = readRows(); if (rr.err) return note('mPg', rr.err);
   const b = $('pgSave'); b.disabled = true;
   try {
-    const { error } = await sb.from('profiles').update({ bio: $('bio').value.trim().slice(0, 160), links: rr.links, games: games, is_public: pgPublic, theme: pgTheme }).eq('id', curUser.id);
+    const { error } = await sb.from('profiles').update({ bio: $('bio').value.trim().slice(0, 160), links: rr.links, games: games, is_public: pgPublic, theme: pgTheme, status: $('stIn').value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 32) }).eq('id', curUser.id);
     if (error) throw error; note('mPg', 'Saved.', 'ok');
   } catch (e) { note('mPg', 'Could not save. Try again in a moment.'); }
   b.disabled = false;
@@ -852,12 +889,12 @@ $('pgSave').onclick = async () => {
 function loadPage(user) {
   $('pg').hidden = false; games = []; renderGames(); $('lrows').replaceChildren(); $('addLink').hidden = false;
   const nm = $('meName').textContent; $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
-  sb.from('profiles').select('username,bio,links,games,is_public,theme,views').eq('id', user.id).maybeSingle().then(r => {
+  sb.from('profiles').select('username,bio,links,games,is_public,theme,views,status').eq('id', user.id).maybeSingle().then(r => {
     if (!r || !r.data) return; const p = r.data;
     $('bio').value = typeof p.bio === 'string' ? p.bio : ''; $('bioN').textContent = $('bio').value.length;
     (Array.isArray(p.links) ? p.links : []).slice(0, 5).forEach(l => { if (l && typeof l.k === 'string' && typeof l.h === 'string') addRow(l.k, l.h); });
     games = (Array.isArray(p.games) ? p.games : []).filter(g => g && typeof g.n === 'string').slice(0, 6).map(g => Number.isInteger(g.a) && g.a > 0 ? { n: g.n, a: g.a } : { n: g.n }); renderGames();
-    setVis(p.is_public !== false); setTheme(p.theme); if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
+    setVis(p.is_public !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
   }).catch(() => {});
 }
 
