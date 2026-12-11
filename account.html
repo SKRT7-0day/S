@@ -94,6 +94,16 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .btn:hover { border-radius: 20px; } .btn:active { transform: scale(.96); }
 .btn:focus-visible { outline: 3px solid var(--on-surface); outline-offset: 3px; }
 .btn[disabled] { opacity: .65; cursor: progress; }
+
+.or { display: flex; align-items: center; gap: 14px; margin: 18px 4px 4px; color: var(--on-surface-variant); font-weight: 700; font-size: .85rem; }
+.or::before, .or::after { content: ''; flex: 1; height: 1.5px; background: color-mix(in srgb, var(--on-surface) 14%, transparent); }
+.gbtn { margin-top: 12px; }
+.tplw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+.tpl { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 6px; justify-items: center; padding: 8px 6px 10px; border-radius: 20px; background: color-mix(in srgb, var(--on-surface) 7%, transparent); font-weight: 700; font-size: .82rem; transition: border-radius .35s var(--ease), transform .25s var(--ease); }
+.tpl:hover { border-radius: 26px; } .tpl:active { transform: scale(.95); }
+.tpl i { width: 100%; height: 54px; border-radius: 14px; display: block; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-surface) 12%, transparent); }
+.tpl[aria-pressed="true"] { background: var(--primary-container); color: var(--on-primary-container, var(--on-surface)); box-shadow: inset 0 0 0 2.5px var(--primary); }
+.tpl:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .btn.alt { background: var(--surface-container); color: var(--on-surface); }
 .btn .sp { display: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid currentColor; border-top-color: transparent; animation: spin .7s linear infinite; }
 .btn[data-busy="1"] .sp { display: block; }
@@ -444,6 +454,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
         <div class="msg" id="mLogin" role="alert"></div>
         <button class="btn" type="submit"><span class="sp"></span><span class="bt">Log in</span></button>
       </form>
+      <div class="or"><span>or</span></div><button class="btn alt gbtn" type="button" data-google><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span>Continue with Google</span></button><div class="msg" id="mGoogle" role="alert"></div>
     </div>
 
     <div class="view" data-v="signup" hidden>
@@ -456,6 +467,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
         <div class="msg" id="mSignup" role="alert"></div>
         <button class="btn" type="submit"><span class="sp"></span><span class="bt">Create account</span></button>
       </form>
+      <div class="or"><span>or</span></div><button class="btn alt gbtn" type="button" data-google><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span>Continue with Google</span></button><div class="msg" id="mGoogle2" role="alert"></div>
     </div>
 
     <div class="view" data-v="forgot" hidden>
@@ -492,6 +504,8 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
         <h2 id="pgT">Your page</h2>
         <p class="hint">A small public page with your bio and links. Links are added by you and are not verified.</p>
         <label class="sr" for="bio" style="position:absolute;left:-9999px">Bio</label>
+        <p class="tip">Page style</p>
+        <div class="tplw" id="tplW"></div>
         <textarea id="bio" maxlength="160" placeholder="Say something about you" rows="3"></textarea>
         <div class="cnt2"><span id="bioN">0</span>/160</div>
         <p class="tip">Links: pick the site, then paste your profile link or just your username.</p>
@@ -505,6 +519,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
         <button class="vis" id="visT" type="button" role="switch" aria-checked="true"><span class="tr" aria-hidden="true"></span><span><span id="visL">Page is public</span><small id="visS">Anyone with the link can see it.</small></span></button>
         <div class="acts"><button class="mini pri" id="pgSave" type="button">Save page</button><a class="mini" id="pgView" href="#" target="_blank" rel="noopener">View my page</a></div>
         <div class="msg" id="mPg" role="alert"></div>
+        <p class="tip" id="pgViews" hidden></p>
       </section>
       <a class="btn" id="goBack" href="index.html" style="text-decoration:none"><span class="bt">Continue</span></a>
       <button class="btn alt" id="bOut" type="button"><span class="sp"></span><span class="bt">Log out</span></button>
@@ -663,7 +678,7 @@ async function needToken(msgId) { const t = await getToken(); if (!t) note(msgId
 // ---------- forms ----------
 // ---------- profile photo ----------
 let curUser = null, curVer = null, curBadges = [];
-const BDG = {bug_hunter:['Bug hunter','#EA4335','M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z'],supporter:['Supporter','#2E9E4F','M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z']};
+const BDG = {bug_hunter:['Bug hunter','#EA4335','M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z'],supporter:['Supporter','#2E9E4F','M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'],early:['Early member','#F9AB00','M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'],complete:['All set','#1A73E8','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'],popular:['Popular','#A142F4','M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z']};
 const BDG_SHAPE = 'M50 0.5154C52.56129 0.5154 55.12257 1.54619 57.00088 3.60779C59.49293 6.343 63.34969 7.37642 66.87547 6.25367C72.19039 4.5612 77.80961 7.80546 79.00135 13.25456C79.79192 16.86934 82.61526 19.69269 86.23005 20.48325C91.67914 21.67499 94.9234 27.29422 93.23093 32.60914C92.10819 36.13492 93.1416 39.99168 95.87682 42.48372C100 46.24034 100 52.72886 95.87682 56.48548C93.1416 58.97753 92.10819 62.83429 93.23093 66.36007C94.9234 71.67499 91.67914 77.29422 86.23005 78.48595C82.61526 79.27652 79.79192 82.09986 79.00135 85.71465C77.80961 91.16374 72.19039 94.408 66.87547 92.71553C63.34969 91.59279 59.49293 92.6262 57.00088 95.36142C53.24426 99.4846 46.75574 99.4846 42.99912 95.36142C40.50707 92.6262 36.65031 91.59279 33.12453 92.71553C27.80961 94.408 22.19039 91.16374 20.99865 85.71465C20.20808 82.09986 17.38474 79.27652 13.76995 78.48595C8.32086 77.29422 5.0766 71.67499 6.76907 66.36007C7.89181 62.83429 6.8584 58.97753 4.12318 56.48548C0 52.72886 0 46.24034 4.12318 42.48372C6.8584 39.99168 7.89181 36.13492 6.76907 32.60914C5.0766 27.29422 8.32086 21.67499 13.76995 20.48325C17.38474 19.69269 20.20808 16.86934 20.99865 13.25456C22.19039 7.80546 27.80961 4.5612 33.12453 6.25367C36.65031 7.37642 40.50707 6.343 42.99912 3.60779C44.87743 1.54619 47.43871 0.5154 50 0.5154Z';
 function hueNow() { return +($('av').style.getPropertyValue('--avc').match(/\d+/) || [217])[0]; }
 function renderMyBadges() {
@@ -817,6 +832,11 @@ function readRows() {
   return { links: out };
 }
 $('bio').oninput = () => { $('bioN').textContent = $('bio').value.length; };
+
+const TPLS = [['default','Classic','linear-gradient(135deg,#D3E3FD,#F8FAFD)'],['aurora','Aurora','radial-gradient(60% 80% at 20% 20%,#B9A6FF,transparent 70%),radial-gradient(60% 80% at 85% 40%,#8FE3F5,transparent 70%),radial-gradient(70% 70% at 50% 110%,#F5A6DD,transparent 70%),#F4F1FF'],['sunset','Sunset','linear-gradient(180deg,#FFC9A8,#FFB3CB 55%,#D8C2FF)'],['mint','Mint','radial-gradient(#6FCF9A 1.5px,transparent 2px) 0 0/10px 10px,#E3F8EC'],['grid','Blueprint','linear-gradient(#9DBCF2 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,#9DBCF2 1px,transparent 1px) 0 0/12px 12px,#EAF1FF'],['confetti','Confetti','radial-gradient(circle 5px at 20% 30%,#F9C74F 95%,transparent),radial-gradient(circle 4px at 70% 25%,#F28B82 95%,transparent),radial-gradient(circle 5px at 45% 70%,#81C995 95%,transparent),radial-gradient(circle 4px at 85% 75%,#8AB4F8 95%,transparent),#FFF8E6']];
+let pgTheme = 'default';
+function setTheme(t) { pgTheme = TPLS.some(x => x[0] === t) ? t : 'default'; document.querySelectorAll('#tplW .tpl').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === pgTheme))); }
+(function () { const w = $('tplW'); TPLS.forEach(([k, n, bg]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tpl'; b.dataset.t = k; b.setAttribute('aria-pressed', 'false'); const i = document.createElement('i'); i.style.background = bg; b.append(i, document.createTextNode(n)); b.onclick = () => setTheme(k); w.append(b); }); setTheme('default'); })();
 $('addLink').onclick = () => addRow('github', '');
 $('visT').onclick = () => setVis(!pgPublic);
 $('pgSave').onclick = async () => {
@@ -824,7 +844,7 @@ $('pgSave').onclick = async () => {
   const rr = readRows(); if (rr.err) return note('mPg', rr.err);
   const b = $('pgSave'); b.disabled = true;
   try {
-    const { error } = await sb.from('profiles').update({ bio: $('bio').value.trim().slice(0, 160), links: rr.links, games: games, is_public: pgPublic }).eq('id', curUser.id);
+    const { error } = await sb.from('profiles').update({ bio: $('bio').value.trim().slice(0, 160), links: rr.links, games: games, is_public: pgPublic, theme: pgTheme }).eq('id', curUser.id);
     if (error) throw error; note('mPg', 'Saved.', 'ok');
   } catch (e) { note('mPg', 'Could not save. Try again in a moment.'); }
   b.disabled = false;
@@ -832,12 +852,12 @@ $('pgSave').onclick = async () => {
 function loadPage(user) {
   $('pg').hidden = false; games = []; renderGames(); $('lrows').replaceChildren(); $('addLink').hidden = false;
   const nm = $('meName').textContent; $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
-  sb.from('profiles').select('username,bio,links,games,is_public').eq('id', user.id).maybeSingle().then(r => {
+  sb.from('profiles').select('username,bio,links,games,is_public,theme,views').eq('id', user.id).maybeSingle().then(r => {
     if (!r || !r.data) return; const p = r.data;
     $('bio').value = typeof p.bio === 'string' ? p.bio : ''; $('bioN').textContent = $('bio').value.length;
     (Array.isArray(p.links) ? p.links : []).slice(0, 5).forEach(l => { if (l && typeof l.k === 'string' && typeof l.h === 'string') addRow(l.k, l.h); });
     games = (Array.isArray(p.games) ? p.games : []).filter(g => g && typeof g.n === 'string').slice(0, 6).map(g => Number.isInteger(g.a) && g.a > 0 ? { n: g.n, a: g.a } : { n: g.n }); renderGames();
-    setVis(p.is_public !== false); if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
+    setVis(p.is_public !== false); setTheme(p.theme); if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
   }).catch(() => {});
 }
 
@@ -859,6 +879,14 @@ function enter(user) {
   if (nx && /^[A-Za-z0-9_\-./?=&%]+$/.test(nx) && !nx.startsWith('//') && !nx.includes('..')) { $('goBack').href = nx; }
   mood('happy', 1400); say('Hi, ' + name + '!'); confetti($('av'));
 }
+
+function googleGo(msgId) {
+  if (!sb) return note(msgId, 'The account service is not available right now.');
+  sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })
+    .then(r => { if (r && r.error) note(msgId, 'Google sign-in is not available yet.'); })
+    .catch(() => note(msgId, 'Google sign-in is not available yet.'));
+}
+document.querySelectorAll('[data-google]').forEach(b => { b.onclick = () => googleGo(b.parentElement.querySelector('.msg[id^="mGoogle"]').id); });
 $('fLogin').onsubmit = async e => {
   e.preventDefault(); const f = e.target, email = $('lEmail').value.trim(), pw = $('lPass').value;
   if (!okEmail(email)) return note('mLogin', 'Enter the email you signed up with.');
