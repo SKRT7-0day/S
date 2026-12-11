@@ -105,6 +105,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .tpl[aria-pressed="true"] { background: var(--primary-container); color: var(--on-primary-container, var(--on-surface)); box-shadow: inset 0 0 0 2.5px var(--primary); }
 .tpl:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .pg .lrow.one { flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch; } .pg .lrow.one .mini { flex: none; padding: 0 18px; }
+
 .stw { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
 .pg .lrow .mv { all: unset; box-sizing: border-box; flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px; background: var(--card, var(--surface)); cursor: pointer; }
 .pg .lrow .mv:disabled { opacity: .35; cursor: default; } .pg .lrow .mv:not(:disabled):hover { border-radius: 23px; } .pg .lrow .mv:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -200,6 +201,33 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .foot a { color: inherit; }
 .warn-cfg { margin: 0 0 14px; }
 .confetti { position: fixed; left: 0; top: 0; width: 16px; height: 16px; pointer-events: none; z-index: 99999; }
+/* page studio: sidebar on desktop, tab strip on phones */
+.wrap.wide { max-width: 980px; } .wrap.wide > .card { max-width: 440px; margin-inline: auto; }
+.pg { background: none !important; padding: 0 !important; margin-top: 16px; overflow: visible; }
+.pg .pgh { padding: 0 6px 12px; } .pg .pgh h2 { font-size: 1.4rem; } .pg .pgh .hint { margin: 2px 0 0; }
+.pgx { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
+.pgn { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 28px; background: var(--surface-container); position: sticky; top: 12px; }
+.pgn button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: 18px; font-weight: 700; font-size: .95rem; color: var(--on-surface); white-space: nowrap; transition: background .2s, border-radius .35s var(--ease), transform .2s; }
+.pgn button svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.pgn button:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); border-radius: 24px; } .pgn button:active { transform: scale(.97); }
+.pgn button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); border-radius: 24px; }
+.pgn button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.pgp { background: var(--surface-container); border-radius: 28px; padding: 22px; min-height: 360px; }
+.pnl { animation: vin2 .3s var(--ease) both; } .pnl[hidden] { display: none; }
+.pnl h3 { margin: 0 0 2px; font-size: 1.15rem; font-weight: 800; } .pnl .pd { margin: 0 0 14px; font-size: .88rem; color: var(--on-variant); }
+.pnl .fl { display: block; margin: 16px 0 6px 4px; font-size: .85rem; font-weight: 800; }
+.pnl .fl:first-of-type { margin-top: 4px; }
+.pgbar { position: sticky; bottom: 10px; z-index: 6; margin-top: 14px; padding: 10px; border-radius: 26px; background: color-mix(in srgb, var(--surface-container) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(0,0,0,.14); }
+.pgbar .acts { margin-top: 0; } .pgbar .msg:empty { display: none; } .pgbar .msg { margin: 0 0 8px; }
+.pg .lrow .mv { order: 2; } .pg .lrow.one input { order: 1 !important; flex: 1 1 0 !important; } .pg .lrow.one .mini { order: 2 !important; }
+@media (min-width: 560px) { .pg .lrow .mv { order: 3; } .pg .lrow .x { order: 4; } }
+@media (max-width: 759px) {
+  .pgx { grid-template-columns: minmax(0, 1fr); }
+  .pgn { flex-direction: row; overflow-x: auto; top: 6px; z-index: 6; border-radius: 24px; scrollbar-width: none; background: color-mix(in srgb, var(--surface-container) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .pgn::-webkit-scrollbar { display: none; } .pgn button { flex: none; height: 44px; padding: 0 14px; }
+  .pgn button:not([aria-selected="true"]) span { display: none; } .pgn button[aria-selected="true"] span { display: inline; }
+  .pgp { padding: 18px; min-height: 0; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* tabs: the active one is a pill, the other a soft rounded square */
@@ -506,33 +534,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
         <button class="mini" id="delPhoto" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM8 9h8v10H8zm7.5-5-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Remove</span></button>
         <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       </div>
-      <section class="pg" id="pg" aria-labelledby="pgT" hidden>
-        <h2 id="pgT">Your page</h2>
-        <p class="hint">A small public page with your bio and links. Links are added by you and are not verified.</p>
-        <label class="sr" for="bio" style="position:absolute;left:-9999px">Bio</label>
-        <p class="tip">Username. You can change it once every 30 days, and your old link stops working.</p>
-        <div class="lrow one"><input id="unNew" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New username" placeholder="New username"><button class="mini" id="unBtn" type="button">Change</button></div>
-        <div class="msg" id="mUn" role="alert"></div>
-        <p class="tip">Status, a short line next to your name.</p>
-        <div class="stw" id="stW"></div>
-        <div class="lrow one"><input id="stIn" type="text" maxlength="32" autocomplete="off" aria-label="Status" placeholder="What are you up to?"></div>
-        <p class="tip">Page style</p>
-        <div class="tplw" id="tplW"></div>
-        <textarea id="bio" maxlength="160" placeholder="Say something about you" rows="3"></textarea>
-        <div class="cnt2"><span id="bioN">0</span>/160</div>
-        <p class="tip">Links: pick the site, then paste your profile link or just your username.</p>
-        <div id="lrows"></div>
-        <div class="acts"><button class="mini" id="addLink" type="button">Add a link</button></div>
-        <div class="gm" id="gm">
-          <p class="tip">Favorite games (up to 6). Search a name and pick it to show its cover.</p>
-          <div class="glist" id="gList"></div>
-          <div class="gsearch"><input id="gQ" type="text" maxlength="40" placeholder="Search a game" autocomplete="off" spellcheck="false" aria-label="Search a game"><div class="gres" id="gRes" hidden></div></div>
-        </div>
-        <button class="vis" id="visT" type="button" role="switch" aria-checked="true"><span class="tr" aria-hidden="true"></span><span><span id="visL">Page is public</span><small id="visS">Anyone with the link can see it.</small></span></button>
-        <div class="acts"><button class="mini pri" id="pgSave" type="button">Save page</button><a class="mini" id="pgView" href="#" target="_blank" rel="noopener">View my page</a></div>
-        <div class="msg" id="mPg" role="alert"></div>
-        <p class="tip" id="pgViews" hidden></p>
-      </section>
+      
       <a class="btn" id="goBack" href="index.html" style="text-decoration:none"><span class="bt">Continue</span></a>
       <button class="btn alt" id="bOut" type="button"><span class="sp"></span><span class="bt">Log out</span></button>
       <button class="btn alt" id="bOth" type="button"><span class="sp"></span><span class="bt">Log out other devices</span></button>
@@ -540,6 +542,49 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
       <div class="msg" id="mMe" role="alert"></div>
     </div>
   </section>
+  <section class="pg" id="pg" aria-labelledby="pgT" hidden>
+        <div class="pgh"><h2 id="pgT">Your page</h2><p class="hint">Edit your public page here. Save when you are done.</p></div>
+        <div class="pgx">
+          <div class="pgn" role="tablist" aria-label="Page settings" aria-orientation="vertical"><button type="button" role="tab" id="pt-profile" data-p="profile" aria-controls="pp-profile" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4"/></svg><span>Profile</span></button><button type="button" role="tab" id="pt-links" data-p="links" aria-controls="pp-links" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12M8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10"/></svg><span>Links</span></button><button type="button" role="tab" id="pt-games" data-p="games" aria-controls="pp-games" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1zM11 13H9v2H7v-2H5v-2h2V9h2v2h2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>Games</span></button><button type="button" role="tab" id="pt-style" data-p="style" aria-controls="pp-style" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18 1.5 1.5 0 0 0 1.1-2.5 1.5 1.5 0 0 1 1.1-2.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>Style</span></button><button type="button" role="tab" id="pt-privacy" data-p="privacy" aria-controls="pp-privacy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg><span>Privacy</span></button></div>
+          <div class="pgp">
+            <div class="pnl" id="pp-profile" role="tabpanel" aria-labelledby="pt-profile">
+              <h3>Profile</h3><p class="pd">How people see you at the top of your page.</p>
+              <label class="fl" for="bio">Bio</label>
+              <textarea id="bio" maxlength="160" placeholder="Say something about you" rows="3"></textarea>
+              <div class="cnt2"><span id="bioN">0</span>/160</div>
+              <label class="fl" for="stIn">Status</label>
+              <div class="stw" id="stW"></div>
+              <div class="lrow one"><input id="stIn" type="text" maxlength="32" autocomplete="off" aria-label="Status" placeholder="What are you up to?"></div>
+              <label class="fl" for="unNew">Username</label>
+              <p class="pd">You can change it once every 30 days. Your old link stops working.</p>
+              <div class="lrow one"><input id="unNew" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New username" placeholder="New username"><button class="mini" id="unBtn" type="button">Change</button></div>
+              <div class="msg" id="mUn" role="alert"></div>
+            </div>
+            <div class="pnl" id="pp-links" role="tabpanel" aria-labelledby="pt-links" hidden>
+              <h3>Links</h3><p class="pd">Pick the site, then paste your profile link or just your username. Up to 5. Links are added by you and are not verified.</p>
+              <div id="lrows"></div>
+              <div class="acts"><button class="mini" id="addLink" type="button">Add a link</button></div>
+            </div>
+            <div class="pnl" id="pp-games" role="tabpanel" aria-labelledby="pt-games" hidden>
+              <h3>Games</h3><p class="pd">Your favorite games, up to 6. Search a name and pick it to show its cover.</p>
+              <div class="gm" id="gm">
+                <div class="glist" id="gList"></div>
+                <div class="gsearch"><input id="gQ" type="text" maxlength="40" placeholder="Search a game" autocomplete="off" spellcheck="false" aria-label="Search a game"><div class="gres" id="gRes" hidden></div></div>
+              </div>
+            </div>
+            <div class="pnl" id="pp-style" role="tabpanel" aria-labelledby="pt-style" hidden>
+              <h3>Style</h3><p class="pd">Pick a look for your page. Visitors can still switch light or dark.</p>
+              <div class="tplw" id="tplW"></div>
+            </div>
+            <div class="pnl" id="pp-privacy" role="tabpanel" aria-labelledby="pt-privacy" hidden>
+              <h3>Privacy</h3><p class="pd">Choose who can open your page.</p>
+              <button class="vis" id="visT" type="button" role="switch" aria-checked="true"><span class="tr" aria-hidden="true"></span><span><span id="visL">Page is public</span><small id="visS">Anyone with the link can see it.</small></span></button>
+              <p class="tip" id="pgViews" hidden></p>
+            </div>
+          </div>
+        </div>
+        <div class="pgbar"><div class="msg" id="mPg" role="alert"></div><div class="acts"><button class="mini pri" id="pgSave" type="button">Save page</button><a class="mini" id="pgView" href="#" target="_blank" rel="noopener">View my page</a></div></div>
+      </section>
   <p class="foot">Your password is stored securely and never visible to us. Protected by Cloudflare Turnstile.</p>
 </div></main>
 <div id="vfhome" hidden><button type="button" class="vc" id="vf" data-s="idle" aria-live="polite"><span class="vs"><svg class="vsh" viewBox="0 0 100 100" aria-hidden="true"><path id="vp" d="M50 1.41506C53.64881 1.41506 57.29761 2.72595 60.18734 5.34774C63.12687 8.01471 66.99502 9.4226 70.96113 9.26908C78.75895 8.96723 85.51223 14.6339 86.56904 22.36567C87.10656 26.29818 89.16476 29.86309 92.30165 32.29484C98.46916 37.07596 100 45.7578 95.83968 52.35999C93.72367 55.71798 93.00887 59.77184 93.84876 63.65103C95.5001 71.27798 91.09222 78.91266 83.66142 81.29603C79.882 82.50825 76.72865 85.15422 74.87855 88.66573C71.24105 95.56977 62.95693 98.58494 55.73261 95.63428C52.0582 94.13353 47.9418 94.13353 44.26739 95.63428C37.04307 98.58494 28.75895 95.56977 25.12145 88.66573C23.27135 85.15422 20.118 82.50825 16.33858 81.29603C8.90778 78.91266 4.4999 71.27798 6.15124 63.65103C6.99113 59.77184 6.27633 55.71798 4.16032 52.35999C0 45.7578 1.53084 37.07596 7.69835 32.29484C10.83524 29.86309 12.89344 26.29818 13.43096 22.36567C14.48777 14.6339 21.24105 8.96723 29.03887 9.26908C33.00498 9.4226 36.87313 8.01471 39.81266 5.34774C42.70239 2.72595 46.35119 1.41506 50 1.41506Z"/></svg><svg class="vg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 20.42-6.21-6.21 2.83-2.83L9 14.77l9.88-9.89 2.83 2.83z"/></svg></span><span class="vtx"><b id="vt">I'm human</b><small id="vsub">Tap to check</small><span class="vw" aria-hidden="true"><svg viewBox="0 0 160 12" preserveAspectRatio="none"><path d="M0 6 Q10 -2 20 6 T40 6 T60 6 T80 6 T100 6 T120 6 T140 6 T160 6 T180 6 T200 6 T220 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></span></button></div>
@@ -874,6 +919,15 @@ $('unBtn').onclick = async () => {
   b.disabled = false;
 };
 $('bOth').onclick = async () => { if (!sb) return; const b = $('bOth'); b.disabled = true; try { const r = await sb.auth.signOut({ scope: 'others' }); if (r && r.error) throw r.error; note('mOth', 'Done. Every other device was logged out.', 'ok'); } catch (e) { note('mOth', 'Could not do that. Try again in a moment.'); } b.disabled = false; };
+
+(function () {
+  const pg = $('pg'), tabs = [...pg.querySelectorAll('.pgn button')], KEY = 'skrt_pgtab';
+  function show(k, focus) { tabs.forEach(b => { const on = b.dataset.p === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); if (on && b.scrollIntoView) { try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} } }); pg.querySelectorAll('.pnl').forEach(p => { p.hidden = p.id !== 'pp-' + k; }); try { sessionStorage.setItem(KEY, k); } catch (e) {} }
+  tabs.forEach((b, i) => { b.onclick = () => show(b.dataset.p); b.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.p, true); } }; });
+  let k0 = 'profile'; try { k0 = sessionStorage.getItem(KEY) || k0; } catch (e) {} show(tabs.some(b => b.dataset.p === k0) ? k0 : 'profile');
+  const wrap = document.querySelector('.wrap'); new MutationObserver(() => wrap.classList.toggle('wide', !pg.hidden)).observe(pg, { attributes: true, attributeFilter: ['hidden'] });
+  const meV = document.querySelector('.view.me'); new MutationObserver(() => { if (meV.hidden) pg.hidden = true; }).observe(meV, { attributes: true, attributeFilter: ['hidden'] });
+})();
 $('addLink').onclick = () => addRow('github', '');
 $('visT').onclick = () => setVis(!pgPublic);
 $('pgSave').onclick = async () => {
