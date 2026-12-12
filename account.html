@@ -579,6 +579,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
             <div class="pnl" id="pp-privacy" role="tabpanel" aria-labelledby="pt-privacy" hidden>
               <h3>Privacy</h3><p class="pd">Choose who can open your page.</p>
               <button class="vis" id="visT" type="button" role="switch" aria-checked="true"><span class="tr" aria-hidden="true"></span><span><span id="visL">Page is public</span><small id="visS">Anyone with the link can see it.</small></span></button>
+              <button class="vis" id="lstT" type="button" role="switch" aria-checked="true"><span class="tr" aria-hidden="true"></span><span><span id="lstL">Shown in Discover</span><small id="lstS">People can find your page in the Discover list.</small></span></button>
               <p class="tip" id="pgViews" hidden></p>
             </div>
           </div>
@@ -866,7 +867,8 @@ $('gQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const q 
 const SITE_OPTS = [['discord','Discord'],['youtube','YouTube'],['github','GitHub'],['x','X'],['instagram','Instagram'],['tiktok','TikTok'],['twitch','Twitch'],['telegram','Telegram'],['snapchat','Snapchat'],['spotify','Spotify'],['steam','Steam'],['kick','Kick'],['website','Website']];
 const H_RE = /^[A-Za-z0-9_.-]{1,40}$/, W_RE = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[A-Za-z0-9._~:\/?#@!$&'()*+,;=%-]{0,150})?$/;
 const HOSTS = { discord: ['discord.com','discord.gg'], youtube: ['youtube.com','youtu.be'], github: ['github.com'], x: ['x.com','twitter.com'], instagram: ['instagram.com'], tiktok: ['tiktok.com'], twitch: ['twitch.tv'], telegram: ['t.me','telegram.me'], snapchat: ['snapchat.com'], spotify: ['spotify.com'], steam: ['steamcommunity.com'], kick: ['kick.com'] };
-let pgPublic = true;
+let pgPublic = true, pgListed = true;
+function setListed(on) { pgListed = !!on; $('lstT').setAttribute('aria-checked', String(pgListed)); $('lstL').textContent = pgListed ? 'Shown in Discover' : 'Not shown in Discover'; $('lstS').textContent = pgListed ? 'People can find your page in the Discover list.' : 'Your page still works, but it is not in the Discover list.'; }
 function setVis(on) { pgPublic = !!on; $('visT').setAttribute('aria-checked', pgPublic ? 'true' : 'false'); $('visL').textContent = pgPublic ? 'Page is public' : 'Page is hidden'; $('visS').textContent = pgPublic ? 'Anyone with the link can see it.' : 'Only you know it exists.'; }
 function addRow(k, h) {
   if ($('lrows').children.length >= 5) return;
@@ -930,12 +932,13 @@ $('bOth').onclick = async () => { if (!sb) return; const b = $('bOth'); b.disabl
 })();
 $('addLink').onclick = () => addRow('github', '');
 $('visT').onclick = () => setVis(!pgPublic);
+$('lstT').onclick = () => setListed(!pgListed);
 $('pgSave').onclick = async () => {
   if (!sb || !curUser) return note('mPg', 'Log in first.');
   const rr = readRows(); if (rr.err) return note('mPg', rr.err);
   const b = $('pgSave'); b.disabled = true;
   try {
-    const { error } = await sb.from('profiles').update({ bio: $('bio').value.trim().slice(0, 160), links: rr.links, games: games, is_public: pgPublic, theme: pgTheme, status: $('stIn').value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 32) }).eq('id', curUser.id);
+    const { error } = await sb.from('profiles').update({ bio: $('bio').value.trim().slice(0, 160), links: rr.links, games: games, is_public: pgPublic, listed: pgListed, theme: pgTheme, status: $('stIn').value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 32) }).eq('id', curUser.id);
     if (error) throw error; note('mPg', 'Saved.', 'ok');
   } catch (e) { note('mPg', 'Could not save. Try again in a moment.'); }
   b.disabled = false;
@@ -943,12 +946,12 @@ $('pgSave').onclick = async () => {
 function loadPage(user) {
   $('pg').hidden = false; games = []; renderGames(); $('lrows').replaceChildren(); $('addLink').hidden = false;
   const nm = $('meName').textContent; $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
-  sb.from('profiles').select('username,bio,links,games,is_public,theme,views,status').eq('id', user.id).maybeSingle().then(r => {
+  sb.from('profiles').select('username,bio,links,games,is_public,listed,theme,views,status').eq('id', user.id).maybeSingle().then(r => {
     if (!r || !r.data) return; const p = r.data;
     $('bio').value = typeof p.bio === 'string' ? p.bio : ''; $('bioN').textContent = $('bio').value.length;
     (Array.isArray(p.links) ? p.links : []).slice(0, 5).forEach(l => { if (l && typeof l.k === 'string' && typeof l.h === 'string') addRow(l.k, l.h); });
     games = (Array.isArray(p.games) ? p.games : []).filter(g => g && typeof g.n === 'string').slice(0, 6).map(g => Number.isInteger(g.a) && g.a > 0 ? { n: g.n, a: g.a } : { n: g.n }); renderGames();
-    setVis(p.is_public !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
+    setVis(p.is_public !== false); setListed(p.listed !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
   }).catch(() => {});
 }
 

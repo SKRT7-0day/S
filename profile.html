@@ -363,6 +363,8 @@
   .btag.copy:hover{border-radius:12px;background:var(--primary-container)} .btag.copy:active{transform:scale(.94)}
   .joined{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 15px;border-radius:999px;background:var(--surface-container);color:var(--on-surface-variant);font:600 .85rem "Google Sans Flex","Readex Pro",sans-serif}
 
+  .fbtn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;margin:4px 6px 0;border:0;border-radius:999px;background:var(--primary);color:var(--on-primary,#fff);font:800 .95rem "Google Sans Flex","Readex Pro",system-ui,sans-serif;font-variation-settings:"ROND" 100;cursor:pointer;text-decoration:none;transition:border-radius .35s cubic-bezier(.34,1.56,.64,1),transform .25s}.fbtn:hover{border-radius:16px}.fbtn:active{transform:scale(.95)}.fbtn.on{background:color-mix(in srgb,var(--on-surface) 12%,transparent);color:var(--on-surface)}.fbtn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}.fbtn svg{width:20px;height:20px;fill:currentColor}
+  .rptl{all:unset;cursor:pointer;display:block;margin:14px auto 0;padding:8px 14px;border-radius:999px;font:700 .82rem inherit;opacity:.6}.rptl:hover{opacity:1;background:color-mix(in srgb,var(--on-surface) 8%,transparent)}.rptl:focus-visible{outline:3px solid var(--primary)}
   .pf-status{display:inline-flex;align-items:center;gap:8px;margin:2px auto 10px;padding:7px 16px;border-radius:999px;background:var(--surface-container);font-weight:700;font-size:.95rem}.pf-status i{width:9px;height:9px;border-radius:50%;background:#34A853}
   /* page templates (the owner picks one; the visitor's light/dark and palette still work) */
   body[data-tpl]:not([data-tpl="default"])::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
@@ -506,6 +508,40 @@
   const QUES = 'M11 18h2v-2h-2zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4';
   const CAL = 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zM5 8V6h14v2z';
 
+
+  function reportDialog(kind, target, snapshot, tok, onLogin) {
+    if (!tok) { onLogin(); return; }
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px;background:rgba(10,12,20,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+    const bx = document.createElement('div'); bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); bx.style.cssText = 'width:min(420px,100%);border-radius:28px;padding:22px;background:var(--surface-container,#fff);color:var(--on-surface,#111);box-shadow:0 30px 80px rgba(0,0,0,.4);font:600 .95rem/1.4 inherit';
+    const h = document.createElement('div'); h.textContent = kind === 'page' ? 'Report this page' : 'Report this comment'; h.style.cssText = 'font-weight:800;font-size:1.2rem;margin-bottom:4px';
+    const sb = document.createElement('div'); sb.textContent = 'Tell us what is wrong. We read every report.'; sb.style.cssText = 'opacity:.75;font-size:.88rem;margin-bottom:12px';
+    let reason = 'spam'; const rw = document.createElement('div'); rw.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px';
+    const btns = [['spam', 'Spam'], ['abuse', 'Abuse'], ['impersonation', 'Impersonation'], ['other', 'Other']].map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.style.cssText = 'all:unset;cursor:pointer;box-sizing:border-box;padding:9px 16px;border-radius:999px;font-weight:700;font-size:.88rem;background:color-mix(in srgb,currentColor 9%,transparent)'; b.onclick = () => { reason = k; paint(); }; rw.append(b); return [k, b]; });
+    function paint() { btns.forEach(([k, b]) => { const on = k === reason; b.style.background = on ? 'var(--primary,#0B57D0)' : 'color-mix(in srgb,currentColor 9%,transparent)'; b.style.color = on ? 'var(--on-primary,#fff)' : 'inherit'; b.setAttribute('aria-pressed', String(on)); }); } paint();
+    const ta = document.createElement('textarea'); ta.maxLength = 300; ta.rows = 3; ta.placeholder = 'More details (optional)'; ta.setAttribute('aria-label', 'Details'); ta.style.cssText = 'all:unset;box-sizing:border-box;display:block;width:100%;min-height:76px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,currentColor 8%,transparent);font:600 .92rem/1.4 inherit;white-space:pre-wrap';
+    const msg = document.createElement('div'); msg.style.cssText = 'min-height:20px;margin:8px 4px 0;font-size:.86rem';
+    const ar = document.createElement('div'); ar.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+    const mk = (t, pri) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'all:unset;cursor:pointer;box-sizing:border-box;flex:1;text-align:center;height:46px;line-height:46px;border-radius:999px;font-weight:800;' + (pri ? 'background:var(--primary,#0B57D0);color:var(--on-primary,#fff)' : 'background:color-mix(in srgb,currentColor 9%,transparent)'); return b; };
+    const cancel = mk('Cancel', false), send = mk('Send report', true); ar.append(cancel, send);
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }; const esc = e => { if (e.key === 'Escape') close(); };
+    cancel.onclick = close; ov.onclick = e => { if (e.target === ov) close(); }; document.addEventListener('keydown', esc);
+    send.onclick = async () => {
+      send.style.opacity = '.6'; send.style.pointerEvents = 'none';
+      try {
+        const r = await fetch(SB + '/rest/v1/rpc/report_item', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: kind, t: String(target).slice(0, 60), r: reason, n: ta.value.slice(0, 300), s: String(snapshot || '').slice(0, 300) }) });
+        const d = await r.json().catch(() => null);
+        if (d && d.ok) { msg.textContent = 'Thank you. We will look into it.'; msg.style.color = '#1E8E3E'; ar.remove(); setTimeout(close, 1600); return; }
+        msg.textContent = d && d.error === 'limit' ? 'Too many reports today. Try again tomorrow.' : d && d.error === 'login' ? 'Please log in again.' : 'Could not send the report.'; msg.style.color = '#D93025';
+      } catch (e) { msg.textContent = 'Could not send the report.'; msg.style.color = '#D93025'; }
+      send.style.opacity = ''; send.style.pointerEvents = '';
+    };
+    bx.append(h, sb, rw, ta, msg, ar); ov.append(bx); document.body.append(ov); ta.focus();
+  }
+
+  const PPL = 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5';
+  const flab = n => n + (n === 1 ? ' follower' : ' followers');
+  function tok() { try { const j = JSON.parse(localStorage.getItem('sb-agorksddnpwhysojsmtu-auth-token') || 'null'); if (j && j.access_token && (!j.expires_at || j.expires_at * 1000 > Date.now())) return j.access_token; } catch (e) {} return ''; }
+  function rpc(fn, body, t) { return fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}), body: JSON.stringify(body) }).then(r => r.ok ? r.json() : null); }
   const TPL = { aurora: 255, sunset: 18, mint: 155, grid: 215, confetti: 290 };
   function applyTpl(p) { const t = Object.prototype.hasOwnProperty.call(TPL, p.theme) ? p.theme : 'default'; document.body.setAttribute('data-tpl', t); tint(t === 'default' ? p.hue : TPL[t]); }
   const EYE = 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10m0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6';
@@ -548,12 +584,24 @@
     const dt = p.joined ? new Date(p.joined) : null;
     if (dt && !isNaN(dt)) { const j = el('span', 'joined'), c = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); c.append(sv('path', { d: CAL })); j.append(c, document.createTextNode('Joined ' + dt.toLocaleDateString('en', { month: 'short', year: 'numeric' }))); row.append(j); }
     if (Number.isInteger(p.views)) { const j = el('span', 'joined'), c = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }), vt = document.createTextNode(vlabel(p.views)); c.append(sv('path', { d: EYE })); j.append(c, vt); row.append(j); bumpView(p, vt); }
+    let flt = null;
+    if (Number.isInteger(p.followers)) { const j = el('span', 'joined'), c = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); flt = document.createTextNode(flab(p.followers)); c.append(sv('path', { d: PPL })); j.append(c, flt); row.append(j); }
     const cp = el('button', 'btag copy'); cp.type = 'button';
     const ci = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); ci.append(sv('path', { d: 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m0 16H8V7h11z' })); ci.style.cssText = 'width:20px;height:20px;margin-left:8px;fill:var(--primary)';
     const ct = document.createTextNode('Copy link'); cp.append(ci, ct);
     cp.onclick = () => { try { navigator.clipboard.writeText(CLEAN ? location.origin + '/' + p.username : location.origin + location.pathname.replace(/[^/]*$/, '') + 'profile.html?u=' + encodeURIComponent(p.username)); } catch (e) {} ct.nodeValue = 'Copied'; setTimeout(() => ct.nodeValue = 'Copy link', 1500); };
     row.append(cp); const bt = el('span', 'bt', 'Beta'); row.append(bt); hero.append(row);
     if (me() === String(p.username).toLowerCase()) { const o = el('a', 'own', 'Edit my page'); o.href = 'account.html'; hero.append(o); }
+    else {
+      const fb = el('button', 'fbtn'), fi = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }), ft = document.createTextNode('Follow'); fb.type = 'button'; fi.append(sv('path', { d: PPL })); fb.append(fi, ft); hero.append(fb);
+      const t0 = tok(), setF = on => { fb.classList.toggle('on', on); ft.nodeValue = on ? 'Following' : 'Follow'; fb.setAttribute('aria-pressed', String(on)); };
+      if (t0) rpc('am_following', { u: p.username }, t0).then(v => { if (v === true) setF(true); }).catch(() => {});
+      fb.onclick = () => {
+        const t = tok(); if (!t) { location.href = '/account.html'; return; }
+        fb.disabled = true;
+        rpc('toggle_follow', { u: p.username }, t).then(d => { if (d && d.ok) { setF(!!d.following); if (flt && Number.isInteger(d.followers)) flt.nodeValue = flab(d.followers); } else if (d && d.error === 'limit') { ft.nodeValue = 'Limit reached'; } else if (d && d.error === 'login') { location.href = '/account.html'; } }).catch(() => {}).then(() => { fb.disabled = false; });
+      };
+    }
     frag.append(hero);
     const bio = typeof p.bio === 'string' ? p.bio.trim().slice(0, 160) : '';
     if (bio) { const c = el('section', 'card sky bio'); const q = el('span', 'qm'), qb = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }); qb.append(sv('path', { d: COOKIE })); const qi = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', style: 'position:relative;width:24px;height:24px;inset:auto;fill:var(--surface)' }); qi.append(sv('path', { d: 'M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z' })); q.append(qb, qi); c.append(q, el('p', '', bio)); frag.append(c); }
@@ -571,6 +619,7 @@
       c.append(row); frag.append(c);
     }
     if (!bio && !ls.length && !gl.length) { const c = el('section', 'card sky bio'); c.append(el('p', '', 'Nothing here yet.')); frag.append(c); }
+    if (me() !== String(p.username).toLowerCase()) { const rb = el('button', 'rptl', 'Report this page'); rb.type = 'button'; rb.onclick = () => reportDialog('page', p.username, (p.bio || '').slice(0, 200), tok(), () => { location.href = '/account.html'; }); frag.append(rb); }
     view.replaceChildren(frag);
   }
 

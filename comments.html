@@ -750,6 +750,11 @@ function render() {
     dl.onclick = e => { e.stopPropagation(); react(c, -1, lk, dl); };
     const rp = el('button', 'rp'); rp.innerHTML = IC.reply + 'Reply'; rp.onclick = () => openReply(c, box);
     acts.append(rxw, rp);
+    if (!c.is_owner && !(me && me.username && me.username.toLowerCase() === String(c.name).toLowerCase())) {
+      const rpt = el('button', 'rp'); rpt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>Report'; rpt.setAttribute('aria-label', 'Report this comment');
+      rpt.onclick = async e => { e.stopPropagation(); const t = loggedIn() ? await getAccessToken() : ''; reportDialog('comment', c.id, c.text, t, () => { location.href = 'account.html?next=comments.html'; }); };
+      acts.append(rpt);
+    }
 
     const kids = (by[c.id] || []);
     if (kids.length) {
@@ -820,6 +825,35 @@ async function loadNotifs() {
   $('ntB').onclick = () => { const P = $('ntP'), open = P.hidden; P.hidden = !open; $('ntB').setAttribute('aria-expanded', String(open)); if (open) { n.hidden = true; try { localStorage.setItem('skrt_nt', String(items.length ? items[0].t : Math.floor(Date.now() / 1000))); } catch (e) {} } };
   document.addEventListener('click', e => { if (!$('ntw').contains(e.target)) { $('ntP').hidden = true; $('ntB').setAttribute('aria-expanded', 'false'); } });
 }
+  function reportDialog(kind, target, snapshot, tok, onLogin) {
+    if (!tok) { onLogin(); return; }
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px;background:rgba(10,12,20,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+    const bx = document.createElement('div'); bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); bx.style.cssText = 'width:min(420px,100%);border-radius:28px;padding:22px;background:var(--surface-container,#fff);color:var(--on-surface,#111);box-shadow:0 30px 80px rgba(0,0,0,.4);font:600 .95rem/1.4 inherit';
+    const h = document.createElement('div'); h.textContent = kind === 'page' ? 'Report this page' : 'Report this comment'; h.style.cssText = 'font-weight:800;font-size:1.2rem;margin-bottom:4px';
+    const sb = document.createElement('div'); sb.textContent = 'Tell us what is wrong. We read every report.'; sb.style.cssText = 'opacity:.75;font-size:.88rem;margin-bottom:12px';
+    let reason = 'spam'; const rw = document.createElement('div'); rw.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px';
+    const btns = [['spam', 'Spam'], ['abuse', 'Abuse'], ['impersonation', 'Impersonation'], ['other', 'Other']].map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.style.cssText = 'all:unset;cursor:pointer;box-sizing:border-box;padding:9px 16px;border-radius:999px;font-weight:700;font-size:.88rem;background:color-mix(in srgb,currentColor 9%,transparent)'; b.onclick = () => { reason = k; paint(); }; rw.append(b); return [k, b]; });
+    function paint() { btns.forEach(([k, b]) => { const on = k === reason; b.style.background = on ? 'var(--primary,#0B57D0)' : 'color-mix(in srgb,currentColor 9%,transparent)'; b.style.color = on ? 'var(--on-primary,#fff)' : 'inherit'; b.setAttribute('aria-pressed', String(on)); }); } paint();
+    const ta = document.createElement('textarea'); ta.maxLength = 300; ta.rows = 3; ta.placeholder = 'More details (optional)'; ta.setAttribute('aria-label', 'Details'); ta.style.cssText = 'all:unset;box-sizing:border-box;display:block;width:100%;min-height:76px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,currentColor 8%,transparent);font:600 .92rem/1.4 inherit;white-space:pre-wrap';
+    const msg = document.createElement('div'); msg.style.cssText = 'min-height:20px;margin:8px 4px 0;font-size:.86rem';
+    const ar = document.createElement('div'); ar.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+    const mk = (t, pri) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'all:unset;cursor:pointer;box-sizing:border-box;flex:1;text-align:center;height:46px;line-height:46px;border-radius:999px;font-weight:800;' + (pri ? 'background:var(--primary,#0B57D0);color:var(--on-primary,#fff)' : 'background:color-mix(in srgb,currentColor 9%,transparent)'); return b; };
+    const cancel = mk('Cancel', false), send = mk('Send report', true); ar.append(cancel, send);
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }; const esc = e => { if (e.key === 'Escape') close(); };
+    cancel.onclick = close; ov.onclick = e => { if (e.target === ov) close(); }; document.addEventListener('keydown', esc);
+    send.onclick = async () => {
+      send.style.opacity = '.6'; send.style.pointerEvents = 'none';
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/report_item', { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: kind, t: String(target).slice(0, 60), r: reason, n: ta.value.slice(0, 300), s: String(snapshot || '').slice(0, 300) }) });
+        const d = await r.json().catch(() => null);
+        if (d && d.ok) { msg.textContent = 'Thank you. We will look into it.'; msg.style.color = '#1E8E3E'; ar.remove(); setTimeout(close, 1600); return; }
+        msg.textContent = d && d.error === 'limit' ? 'Too many reports today. Try again tomorrow.' : d && d.error === 'login' ? 'Please log in again.' : 'Could not send the report.'; msg.style.color = '#D93025';
+      } catch (e) { msg.textContent = 'Could not send the report.'; msg.style.color = '#D93025'; }
+      send.style.opacity = ''; send.style.pointerEvents = '';
+    };
+    bx.append(h, sb, rw, ta, msg, ar); ov.append(bx); document.body.append(ov); ta.focus();
+  }
+
 async function load() {
   try {
     const d = await api('/api/comments?page=' + PAGE);
