@@ -228,6 +228,10 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
   .pgn button:not([aria-selected="true"]) span { display: none; } .pgn button[aria-selected="true"] span { display: inline; }
   .pgp { padding: 18px; min-height: 0; }
 }
+.mfab { margin: 16px 0 4px; padding: 16px; border-radius: 24px; background: var(--surface-container); text-align: left; }
+.mfab b { font-size: 1rem; } .mfab .hint { margin: 6px 0 12px; } .mfab code { font-weight: 800; word-break: break-all; user-select: all; }
+.mfab #mfaQr { display: block; margin: 8px auto 12px; border-radius: 16px; background: #fff; padding: 8px; }
+.mfab .lrow { display: flex; gap: 8px; margin-bottom: 12px; } .mfab .lrow input { flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 999px; padding: 0 16px; background: color-mix(in srgb, var(--on-surface) 9%, transparent); color: inherit; font: inherit; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* tabs: the active one is a pill, the other a soft rounded square */
@@ -525,6 +529,16 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
       </form>
     </div>
 
+    <div class="view" data-v="mfa" hidden>
+      <h1>Two-step <em>check</em></h1><p class="sub">Open your authenticator app and enter the 6-digit code for SKRT7.</p>
+      <form id="fMfa" novalidate>
+        <div class="field"><label for="mfCode">Code</label><div class="inp"><input id="mfCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="123456" required style="letter-spacing:.3em;font-weight:800"></div></div>
+        <div class="msg" id="mMfa" role="alert"></div>
+        <button class="btn" type="submit"><span class="sp"></span><span class="bt">Verify</span></button>
+      </form>
+      <p class="center"><button type="button" class="lnk" id="mfOut">Use a different account</button></p>
+    </div>
+
     <div class="view me" data-v="me" hidden>
       <div class="av" id="av"><svg class="sh" viewBox="0 0 100 100"><defs><clipPath id="avClip"><path id="avClipP" d=""/></clipPath></defs><path id="avPath" d=""/><image id="avImg" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#avClip)" visibility="hidden"/></svg><b id="avLetter"></b></div>
       <h1>Hi, <em id="meName">friend</em></h1><p class="handle" id="meHandle"></p>
@@ -538,6 +552,17 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
       <a class="btn" id="goBack" href="index.html" style="text-decoration:none"><span class="bt">Continue</span></a>
       <button class="btn alt" id="bOut" type="button"><span class="sp"></span><span class="bt">Log out</span></button>
       <button class="btn alt" id="bOth" type="button"><span class="sp"></span><span class="bt">Log out other devices</span></button>
+      <div class="mfab" id="mfaBox" hidden>
+        <b>Two-step verification</b>
+        <p class="hint" id="mfaSt">Add a second lock with an authenticator app.</p>
+        <div id="mfaSet" hidden>
+          <img id="mfaQr" alt="QR code for your authenticator app" width="168" height="168">
+          <p class="hint">Can't scan? Enter this key: <code id="mfaKey"></code></p>
+          <div class="lrow one"><input id="mfaIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code"><button class="mini" id="mfaOk" type="button">Confirm</button></div>
+        </div>
+        <button class="btn alt" id="mfaBtn" type="button"><span class="sp"></span><span class="bt">Set up</span></button>
+        <div class="msg" id="mMfaBox" role="alert"></div>
+      </div>
       <div class="msg" id="mOth" role="alert"></div>
       <div class="msg" id="mMe" role="alert"></div>
     </div>
@@ -956,7 +981,7 @@ function loadPage(user) {
 }
 
 function enter(user) {
-  recovering = false; show('me');
+  recovering = false; show('me'); mfaRefresh();
   const name = (user.user_metadata && user.user_metadata.username) || (user.email || '').split('@')[0] || 'friend';
   $('meName').textContent = name; $('meHandle').textContent = user.email ? '@' + name : '';
   $('avLetter').textContent = name.charAt(0);
@@ -989,7 +1014,7 @@ $('fLogin').onsubmit = async e => {
   busy(f, true); try {
     const t = await needToken('mLogin'); if (!t) return;
     const { data, error } = await sb.auth.signInWithPassword({ email, password: pw, options: { captchaToken: t } });
-    spendToken(); if (error) return note('mLogin', nice(error)); enter(data.user);
+    spendToken(); if (error) return note('mLogin', nice(error)); gate(data.user);
   } catch (err) { note('mLogin', nice(err)); } finally { busy(f, false); }
 };
 $('fSignup').onsubmit = async e => {
@@ -1024,7 +1049,7 @@ $('fReset').onsubmit = async e => {
   if (pw.length < 8) return note('mReset', 'Password must be at least 8 characters.');
   busy(f, true); try {
     const { data, error } = await sb.auth.updateUser({ password: pw }); if (error) return note('mReset', nice(error));
-    REC.clear(); recovering = false; history.replaceState(null, '', location.pathname + location.search); enter(data.user);
+    REC.clear(); recovering = false; history.replaceState(null, '', location.pathname + location.search); gate(data.user);
   } catch (err) { note('mReset', nice(err)); } finally { busy(f, false); }
 };
 $('rCancel').onclick = async () => { REC.clear(); recovering = false; try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem('skrt_profile'); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); show('login'); };
@@ -1053,10 +1078,72 @@ document.querySelectorAll('.inp input').forEach(inp => {
 document.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => { const shown = $(b.dataset.eye).type === 'text'; mas.classList.toggle('shy', !shown && focusInp === $(b.dataset.eye)); mas.classList.toggle('peek', shown); if (shown) { look(-6, 1); say('Hehe, just a peek.'); } else { look(0, 0); if (focusInp) say('Eyes closed!'); } }));
 document.addEventListener('visibilitychange', () => { if (document.hidden) mas.style.animationPlayState = 'paused'; });
 
+
+// ---------- two-step verification (TOTP) ----------
+async function gate(user) {
+  try {
+    const r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(), d = r && r.data;
+    if (d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2') { show('mfa'); return; }
+  } catch (e) {}
+  enter(user);
+}
+async function mfaFactor() {
+  const r = await sb.auth.mfa.listFactors(); if (r.error) throw r.error;
+  const all = (r.data && r.data.all) || [];
+  return { ok: ((r.data && r.data.totp) || [])[0] || null, junk: all.filter(f => f.factor_type === 'totp' && f.status !== 'verified') };
+}
+async function mfaVerify(id, code) {
+  const c = await sb.auth.mfa.challenge({ factorId: id }); if (c.error) throw c.error;
+  const v = await sb.auth.mfa.verify({ factorId: id, challengeId: c.data.id, code }); if (v.error) throw v.error; return v;
+}
+$('fMfa').onsubmit = async e => {
+  e.preventDefault(); const f = e.target, code = $('mfCode').value.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return note('mMfa', 'Enter the 6-digit code.');
+  busy(f, true); try {
+    const { ok } = await mfaFactor(); if (!ok) throw new Error('none');
+    await mfaVerify(ok.id, code); $('mfCode').value = '';
+    const s = await sb.auth.getSession(); enter(s.data.session.user);
+  } catch (err) { note('mMfa', 'That code did not work. Check the time on your phone and try again.'); } finally { busy(f, false); }
+};
+$('mfOut').onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem('skrt_profile'); } catch (e) {} show('login'); };
+let mfaOn = false, mfaPend = null;
+async function mfaRefresh() {
+  const box = $('mfaBox'); if (!sb || !sb.auth.mfa) return;
+  try {
+    const { ok } = await mfaFactor(); mfaOn = !!ok; box.hidden = false; $('mfaSet').hidden = true; mfaPend = null;
+    $('mfaSt').textContent = ok ? 'On. You will need a code from your app each time you log in.' : 'Add a second lock with an authenticator app.';
+    $('mfaBtn').querySelector('.bt').textContent = ok ? 'Turn off' : 'Set up';
+  } catch (e) { box.hidden = true; }
+}
+$('mfaBtn').onclick = async () => {
+  const b = $('mfaBtn'); b.disabled = true;
+  try {
+    const cur = await mfaFactor();
+    if (cur.ok) {
+      const r = await sb.auth.mfa.unenroll({ factorId: cur.ok.id }); if (r.error) throw r.error;
+      await mfaRefresh(); note('mMfaBox', 'Two-step verification is off.', 'ok');
+    } else {
+      for (const j of cur.junk) { try { await sb.auth.mfa.unenroll({ factorId: j.id }); } catch (e) {} }
+      const r = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'SKRT7 ' + Date.now().toString(36) }); if (r.error) throw r.error;
+      mfaPend = r.data.id; $('mfaQr').src = r.data.totp.qr_code; $('mfaKey').textContent = r.data.totp.secret;
+      $('mfaSet').hidden = false; $('mfaIn').value = ''; $('mfaIn').focus();
+      $('mfaSt').textContent = 'Scan the code with Google Authenticator, Authy or similar, then enter the 6 digits.';
+    }
+  } catch (e) { note('mMfaBox', 'Could not do that. Try again in a moment.'); }
+  b.disabled = false;
+};
+$('mfaOk').onclick = async () => {
+  const code = $('mfaIn').value.replace(/\s/g, ''); if (!mfaPend || !/^\d{6}$/.test(code)) return note('mMfaBox', 'Enter the 6-digit code.');
+  const b = $('mfaOk'); b.disabled = true;
+  try { await mfaVerify(mfaPend, code); await mfaRefresh(); note('mMfaBox', 'Done! Two-step verification is on.', 'ok'); }
+  catch (e) { note('mMfaBox', 'That code did not work. Try again.'); }
+  b.disabled = false;
+};
+
 // ---------- start ----------
 if (sb) {
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recovering = true; REC.set(); show('reset'); } });
-  sb.auth.getSession().then(r => { const s = r && r.data && r.data.session; if (recovering || (s && REC.get())) show('reset'); else if (s) enter(s.user); else show('login'); }).catch(() => show('login'));
+  sb.auth.getSession().then(r => { const s = r && r.data && r.data.session; if (recovering || (s && REC.get())) show('reset'); else if (s) gate(s.user); else show('login'); }).catch(() => show('login'));
 } else show('login');
 if (new URLSearchParams(location.search).get('tab') === 'signup') show('signup');
 
