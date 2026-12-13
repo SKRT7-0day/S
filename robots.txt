@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /account.html
 
 Sitemap: https://s.skrt7.workers.dev/sitemap.xml
