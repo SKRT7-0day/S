@@ -362,13 +362,18 @@
   #groups { margin-top:6px; }
   .cgrid { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; }
   .person { flex:0 1 270px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:30px 22px 22px; animation:rise .8s var(--ease-spring) backwards; }
-  @property --ang { syntax:'<angle>'; inherits:false; initial-value:0deg; }
-  @keyframes frameSpin { to { --ang:360deg; } }
-  .person.framed { position:relative; }
-  .person.framed::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:5px; pointer-events:none;
-    background:conic-gradient(from var(--ang), var(--fc)); animation:frameSpin 7s linear infinite;
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
-  @media (prefers-reduced-motion: reduce) { .person.framed::before { animation:none; } }
+  /* liquid-glass card: soft moving blobs of the badge colours under a frosted sheen */
+  @keyframes glassDrift { 0% { transform:translate(-4%,-3%) rotate(0deg) scale(1.05); } 50% { transform:translate(5%,4%) rotate(180deg) scale(1.18); } 100% { transform:translate(-4%,-3%) rotate(360deg) scale(1.05); } }
+  .person.glass { position:relative; overflow:hidden; isolation:isolate; box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 30px -12px var(--b1); }
+  .person.glass::before { content:""; position:absolute; inset:-25%; z-index:-2; pointer-events:none; filter:blur(26px) saturate(1.25); opacity:.85;
+    background:radial-gradient(circle at 22% 18%, var(--b1) 0, transparent 46%), radial-gradient(circle at 82% 38%, var(--b2) 0, transparent 46%), radial-gradient(circle at 42% 92%, var(--b3) 0, transparent 50%);
+    animation:glassDrift 14s ease-in-out infinite; }
+  .person.glass::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+    background:linear-gradient(140deg, rgba(255,255,255,.38) 0, rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.14) 100%); backdrop-filter:blur(2px); }
+  @keyframes glassHue { from { filter:blur(26px) saturate(1.4) hue-rotate(0deg); } to { filter:blur(26px) saturate(1.4) hue-rotate(360deg); } }
+  .person.glass:hover::before, .person.glass:active::before { opacity:1; animation:glassDrift 3.5s ease-in-out infinite, glassHue 2.4s linear infinite; }
+  .person.glass::before { transition:opacity .3s; }
+  @media (prefers-reduced-motion: reduce) { .person.glass::before, .person.glass:hover::before, .person.glass:active::before { animation:none; } }
   .pwrap { position:relative; width:108px; height:108px; margin-bottom:8px; }
   .pwrap .ring { position:absolute; left:-9%; top:-9%; width:118%; height:118%; fill:var(--bf, rgba(255,255,255,.5)); animation:spin 30s linear infinite; }
   .pwrap .pav { position:relative; width:100%; height:100%; display:block; transition:transform .5s var(--ease-spring); }
@@ -479,9 +484,9 @@
         const c = el('article', 'card person ' + cls); c.style.animationDelay = (n * .08) + 's';
         const name = (row.name && String(row.name).slice(0, 40)) || (person && person.name) || 'Discord user';
         c.append(avatarEl(avatarUrl(row.discord_id, person && person.avatar)));
-        // big frame around the whole card: blends the colours of the person's badges
+        // liquid-glass look: the card glows with the colours of the person's badges
         const fcols = (row.badges || [row.badge]).map(function (k) { return BDG[k] && BDG[k][1]; }).filter(Boolean);
-        if (fcols.length) { const fl = fcols.length > 1 ? fcols.concat([fcols[0]]) : [fcols[0], '#ffffff', fcols[0]]; c.classList.add('framed'); c.style.setProperty('--fc', fl.join(', ')); }
+        if (fcols.length) { c.classList.add('glass'); [0, 1, 2].forEach(function (n) { c.style.setProperty('--b' + (n + 1), fcols[n % fcols.length]); }); if (fcols.length === 1) { c.style.setProperty('--b2', '#ffffff'); c.style.setProperty('--b3', fcols[0]); } }
         c.append(el('h3', '', name));
         const meta = el('div', 'meta'); (row.badges || [row.badge]).forEach(function (k) { const tag = el('span', 'tag'); tag.append(badgeSvg(k), document.createTextNode(BDG[k][0])); meta.append(tag); }); c.append(meta);
         if (row.note) c.append(el('p', 'note', String(row.note).slice(0, 160)));
