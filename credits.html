@@ -448,9 +448,19 @@
         let i = 0; try { i = Number((BigInt(id) >> 22n) % 6n); } catch (e) {}
         return 'https://cdn.discordapp.com/embed/avatars/' + i + '.png';
       }
-      function avatarEl(url) {
+      function avatarEl(url, badges) {
         const wrap = el('div', 'pwrap'), ring = document.createElementNS(NS, 'svg'), rp = document.createElementNS(NS, 'path');
-        ring.setAttribute('class', 'ring'); ring.setAttribute('viewBox', '0 0 100 100'); ring.setAttribute('aria-hidden', 'true'); rp.setAttribute('d', COOKIE); ring.append(rp);
+        ring.setAttribute('class', 'ring'); ring.setAttribute('viewBox', '0 0 100 100'); ring.setAttribute('aria-hidden', 'true'); rp.setAttribute('d', COOKIE);
+        // the frame blends the colours of the person's badges (spins slowly with the ring)
+        const cols = (badges || []).map(function (k) { return BDG[k] && BDG[k][1]; }).filter(Boolean);
+        if (cols.length) {
+          const gid = 'rg' + (++uid), gd = document.createElementNS(NS, 'defs'), lg = document.createElementNS(NS, 'linearGradient');
+          lg.setAttribute('id', gid); lg.setAttribute('x1', '0'); lg.setAttribute('y1', '0'); lg.setAttribute('x2', '1'); lg.setAttribute('y2', '1');
+          const list = cols.length > 1 ? cols.concat([cols[0]]) : [cols[0], '#ffffff', cols[0]];
+          list.forEach(function (c, i) { const st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', (i / (list.length - 1) * 100) + '%'); st.setAttribute('stop-color', c); gd.append(lg); lg.append(st); });
+          gd.append(lg); ring.append(gd); rp.setAttribute('fill', 'url(#' + gid + ')'); rp.setAttribute('fill-opacity', '.95');
+        }
+        ring.append(rp);
         const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pav'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true');
         const id = 'pc' + (++uid), defs = document.createElementNS(NS, 'defs'), cp = document.createElementNS(NS, 'clipPath'), p = document.createElementNS(NS, 'path');
         cp.setAttribute('id', id); p.setAttribute('d', COOKIE); cp.append(p); defs.append(cp);
@@ -461,7 +471,7 @@
       function card(row, person, cls, n) {
         const c = el('article', 'card person ' + cls); c.style.animationDelay = (n * .08) + 's';
         const name = (row.name && String(row.name).slice(0, 40)) || (person && person.name) || 'Discord user';
-        c.append(avatarEl(avatarUrl(row.discord_id, person && person.avatar)));
+        c.append(avatarEl(avatarUrl(row.discord_id, person && person.avatar), row.badges || [row.badge]));
         c.append(el('h3', '', name));
         const meta = el('div', 'meta'); (row.badges || [row.badge]).forEach(function (k) { const tag = el('span', 'tag'); tag.append(badgeSvg(k), document.createTextNode(BDG[k][0])); meta.append(tag); }); c.append(meta);
         if (row.note) c.append(el('p', 'note', String(row.note).slice(0, 160)));
