@@ -463,7 +463,7 @@
         const name = (row.name && String(row.name).slice(0, 40)) || (person && person.name) || 'Discord user';
         c.append(avatarEl(avatarUrl(row.discord_id, person && person.avatar)));
         c.append(el('h3', '', name));
-        const meta = el('div', 'meta'), tag = el('span', 'tag'); tag.append(badgeSvg(row.badge), document.createTextNode(BDG[row.badge][0])); meta.append(tag); c.append(meta);
+        const meta = el('div', 'meta'); (row.badges || [row.badge]).forEach(function (k) { const tag = el('span', 'tag'); tag.append(badgeSvg(k), document.createTextNode(BDG[k][0])); meta.append(tag); }); c.append(meta);
         if (row.note) c.append(el('p', 'note', String(row.note).slice(0, 160)));
         const a = el('a', 'dbtn'); a.href = 'https://discord.com/users/' + row.discord_id; a.target = '_blank'; a.rel = 'noopener noreferrer';
         const ic = document.createElementNS(NS, 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.setAttribute('aria-hidden', 'true');
@@ -480,6 +480,10 @@
           if (r.ok) rows = (await r.json()).filter(x => x && /^\d{5,25}$/.test(String(x.discord_id)) && BDG[x.badge]);
         } catch (e) {}
         if (!rows.length) { box.replaceChildren(el('p', 'empty-c', 'Nobody here yet.')); return; }
+        // one card per person, even when they hold more than one badge
+        const merged = [], byId = {};
+        rows.forEach(x => { const m = byId[x.discord_id]; if (m) { if (m.badges.indexOf(x.badge) < 0) m.badges.push(x.badge); if (!m.name && x.name) m.name = x.name; if (!m.note && x.note) m.note = x.note; } else { byId[x.discord_id] = Object.assign({}, x, { badges: [x.badge] }); merged.push(byId[x.discord_id]); } });
+        rows = merged;
         const people = {};
         try {
           const r = await fetch(API + '/api/people?ids=' + rows.map(x => x.discord_id).join(','));
