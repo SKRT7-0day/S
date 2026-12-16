@@ -362,21 +362,18 @@
   #groups { margin-top:6px; }
   .cgrid { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; }
   .person { flex:0 1 270px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:30px 22px 22px; animation:rise .8s var(--ease-spring) backwards; }
-  /* liquid-glass card: soft moving blobs of the badge colours under a frosted sheen */
-  @keyframes glassDrift { 0% { transform:translate(-4%,-3%) rotate(0deg) scale(1.05); } 50% { transform:translate(5%,4%) rotate(180deg) scale(1.18); } 100% { transform:translate(-4%,-3%) rotate(360deg) scale(1.05); } }
-  .person.glass { position:relative; overflow:hidden; isolation:isolate; box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 30px -12px var(--b1); }
-  .person.glass::before { content:""; position:absolute; inset:-25%; z-index:-2; pointer-events:none; opacity:.85; will-change:transform;
-    background:radial-gradient(circle at 22% 18%, var(--b1) 0, transparent 46%), radial-gradient(circle at 82% 38%, var(--b2) 0, transparent 46%), radial-gradient(circle at 42% 92%, var(--b3) 0, transparent 50%);
-    animation:glassDrift 14s ease-in-out infinite; animation-play-state:paused; }
-  .person.glass.vis::before { animation-play-state:running; }
-  .person.glass::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
-    background:linear-gradient(140deg, rgba(255,255,255,.38) 0, rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.14) 100%); backdrop-filter:blur(2px); }
-  @keyframes glassHue { from { filter:hue-rotate(0deg); } to { filter:hue-rotate(360deg); } }
-  @media (hover:hover) { .person.glass:hover::before { opacity:1; animation:glassDrift 3.5s ease-in-out infinite, glassHue 2.4s linear infinite; } }
-  .person.glass:active::before { animation-duration:4s; }
-  .person.glass::before { transition:opacity .3s; }
-  @media (prefers-reduced-motion: reduce) { .person.glass::before, .person.glass:hover::before, .person.glass:active::before { animation:none !important; } }
-  .pwrap { position:relative; width:108px; height:108px; margin-bottom:8px; transform:translateZ(0); }
+  /* badge-coloured card: a static soft tint + one quick shine sweep (no filters, no looping animation) */
+  .person.tint { position:relative; overflow:hidden; isolation:isolate; box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.2); }
+  .person.tint::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--b1) 55%, transparent), transparent 62%), radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--b2) 50%, transparent), transparent 62%); }
+  .person.tint::after { content:""; position:absolute; top:-10%; bottom:-10%; left:-50%; width:35%; pointer-events:none; opacity:0;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform:translateX(0) skewX(-18deg); }
+  @keyframes shineA { 0% { transform:translateX(0) skewX(-18deg); opacity:1; } 100% { transform:translateX(480%) skewX(-18deg); opacity:0; } }
+  @keyframes shineB { 0% { transform:translateX(0) skewX(-18deg); opacity:1; } 100% { transform:translateX(480%) skewX(-18deg); opacity:0; } }
+  .person.tint.vis::after { animation:shineA 1.1s ease-out .15s 1 both; }
+  @media (hover:hover) { .person.tint:hover::after { animation:shineB .9s ease-out 1 both; } }
+  @media (prefers-reduced-motion: reduce) { .person.tint::after { display:none; } }
+  .pwrap { position:relative; width:108px; height:108px; margin-bottom:8px; }
   .pwrap .ring { position:absolute; left:-9%; top:-9%; width:118%; height:118%; fill:var(--bf, rgba(255,255,255,.5)); animation:spin 30s linear infinite; }
   .pwrap .pav { position:relative; width:100%; height:100%; display:block; transition:transform .5s var(--ease-spring); }
   .person:hover .pav { transform:rotate(12deg) scale(1.06); }
@@ -488,7 +485,7 @@
         c.append(avatarEl(avatarUrl(row.discord_id, person && person.avatar)));
         // liquid-glass look: the card glows with the colours of the person's badges
         const fcols = (row.badges || [row.badge]).map(function (k) { return BDG[k] && BDG[k][1]; }).filter(Boolean);
-        if (fcols.length) { c.classList.add('glass'); if (window.IntersectionObserver) { (window.__gio = window.__gio || new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('vis', e.isIntersecting); }); }, { rootMargin: '80px' })).observe(c); } else c.classList.add('vis'); [0, 1, 2].forEach(function (n) { c.style.setProperty('--b' + (n + 1), fcols[n % fcols.length]); }); if (fcols.length === 1) { c.style.setProperty('--b2', '#ffffff'); c.style.setProperty('--b3', fcols[0]); } }
+        if (fcols.length) { c.classList.add('tint'); if (window.IntersectionObserver) { (window.__gio = window.__gio || new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vis'); window.__gio.unobserve(e.target); } }); }, { rootMargin: '0px' })).observe(c); } else c.classList.add('vis'); [0, 1, 2].forEach(function (n) { c.style.setProperty('--b' + (n + 1), fcols[n % fcols.length]); }); if (fcols.length === 1) { c.style.setProperty('--b2', '#ffffff'); c.style.setProperty('--b3', fcols[0]); } }
         c.append(el('h3', '', name));
         const meta = el('div', 'meta'); (row.badges || [row.badge]).forEach(function (k) { const tag = el('span', 'tag'); tag.append(badgeSvg(k), document.createTextNode(BDG[k][0])); meta.append(tag); }); c.append(meta);
         if (row.note) c.append(el('p', 'note', String(row.note).slice(0, 160)));
