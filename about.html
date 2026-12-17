@@ -285,7 +285,14 @@
     var btn = box.querySelector('.thm-btn'), items = box.querySelectorAll('.thm-sw');
     function mark() { items.forEach(function (b) { var o = OPTS[+b.dataset.i]; b.classList.toggle('on', (o[1] == null && cur == null) || o[1] === cur); }); }
     mark();
-    btn.addEventListener('click', function (e) { e.stopPropagation(); var o = box.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation(); var o = box.classList.toggle('open'); btn.setAttribute('aria-expanded', o);
+      if (o) { // keep the panel inside the screen on narrow phones
+        var pn = box.querySelector('.thm-panel'); pn.style.right = '0px';
+        var left = box.getBoundingClientRect().right - pn.offsetWidth, sh = Math.max(0, 8 - left);
+        pn.style.right = (-sh) + 'px';
+      }
+    });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.thm-sw'); if (!b) return;
       var o = OPTS[+b.dataset.i]; cur = o[1];
