@@ -14,8 +14,7 @@
 ![Design](https://img.shields.io/badge/Design-Material_3_Expressive-1A73E8?style=flat-square)
 ![Auth](https://img.shields.io/badge/Accounts-Supabase_Auth-1A73E8?style=flat-square)
 ![Stack](https://img.shields.io/badge/Stack-HTML_·_CSS_·_JS-1A73E8?style=flat-square)
-
-<img src="media/showcase.jpg" alt="SKRT7 homepage" width="720">
+ 
 
 </div>
 
