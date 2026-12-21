@@ -15,7 +15,7 @@
 ![Auth](https://img.shields.io/badge/Accounts-Supabase_Auth-1A73E8?style=flat-square)
 ![Stack](https://img.shields.io/badge/Stack-HTML_·_CSS_·_JS-1A73E8?style=flat-square)
 
-<br>
+<img src="media/showcase.jpg" alt="SKRT7 homepage" width="720">
 
 </div>
 
@@ -62,8 +62,9 @@ SKRT7 gathers my social profiles, projects and experiments on one clean page. Th
 <td width="50%" valign="top">
 
 ### <img src="https://api.iconify.design/material-symbols/sports-esports.svg?color=%231a73e8" width="20" height="20" alt=""> Game
-- Small browser game with its own Discord login
-- Upgrades and saved progress
+- Survival Arena: survive six minutes against waves of monsters and bosses
+- Live leaderboard with total, best round and weekly rankings
+- Optional Discord login to show your avatar on the board
 
 </td>
 </tr>
@@ -82,6 +83,10 @@ SKRT7 gathers my social profiles, projects and experiments on one clean page. Th
 | <img src="https://api.iconify.design/material-symbols/sports-esports.svg?color=%231a73e8" width="18" height="18" alt=""> | `game.html` | The game |
 | <img src="https://api.iconify.design/material-symbols/info.svg?color=%231a73e8" width="18" height="18" alt=""> | `about.html` | About me |
 | <img src="https://api.iconify.design/material-symbols/person.svg?color=%231a73e8" width="18" height="18" alt=""> | `account.html` | Log in, sign up, reset password, my account |
+| `bots.html` | My Discord bots, with features and commands |
+| `discover.html` | Popular and newest member pages |
+| `profile.html` | Public member profile pages |
+| `credits.html` | People who helped and supported the site |
 
 <br>
 
@@ -122,6 +127,6 @@ Or open any `.html` file directly in a browser. Accounts, comments and the serve
 
 <div align="center">
 
-Made by **SKRT7**
+Made by **SKRT7** · [MIT License](LICENSE)
 
 </div>
