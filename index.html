@@ -1439,9 +1439,13 @@
   .ny-hat { position: absolute; z-index: 3; width: 27%; right: 8%; top: -6%; rotate: 17deg; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); transform-origin: 50% 100%; animation: nyWob 3.2s ease-in-out infinite; }
   .ny-bg, .ny-top { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .ny-bg { z-index: 0; } .ny-top { z-index: 2147482000; }
+  .ny-flags { position: absolute; top: 0; left: 0; width: 100%; height: 0; z-index: 30; pointer-events: none; color: var(--outline, #8a8f98); }
+  .ny-flags svg { display: block; overflow: visible; }
+  .ny-flags .ny-sw { transform-box: fill-box; transform-origin: 50% 0; animation: nySway 3s ease-in-out infinite; }
+  @keyframes nySway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
   @keyframes nySpin { to { transform: rotate(360deg); } }
   @keyframes nyWob { 0%, 100% { rotate: 14deg; } 50% { rotate: 21deg; } }
-  @media (prefers-reduced-motion: reduce) { .ny-chip .ny-g, .ny-hat { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .ny-chip .ny-g, .ny-hat, .ny-flags .ny-sw { animation: none; } }
 </style>
 <script>
 (function () {
@@ -1493,6 +1497,26 @@
     requestAnimationFrame(tick);
     function pop(x, y) { if (reduce) return; for (var i = 0; i < 34; i++) { var a = rnd(-Math.PI * .95, -Math.PI * .05), sp = rnd(180, 520); burst.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, s: rnd(10, 22), r: rnd(0, 6), vr: rnd(-8, 8), k: Math.random() < .55 ? 0 : 1, c: COLS[(Math.random() * COLS.length) | 0], life: rnd(1.1, 1.9) }); } }
     function svg(vb, path, fill, cls) { var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls); var p = document.createElementNS(NS, 'path'); p.setAttribute('d', path); p.setAttribute('fill', fill); s.appendChild(p); return s; }
+    function bunting() {
+      var old = document.querySelector('.ny-flags'); if (old) old.remove();
+      var W = document.documentElement.clientWidth, sc = Math.min(1, Math.max(.5, W / 760)), n = Math.max(2, Math.round(W / (230 * sc))), sw = W / n, sag = 20 * sc, y0 = 3;
+      var box = document.createElement('div'); box.className = 'ny-flags'; box.setAttribute('aria-hidden', 'true');
+      var s = document.createElementNS(NS, 'svg'); s.setAttribute('width', W); s.setAttribute('height', 80); s.setAttribute('viewBox', '0 0 ' + W + ' 80');
+      var d = 'M0,' + y0, flags = '', c = 0;
+      for (var i = 0; i < n; i++) {
+        var x0 = i * sw; d += ' Q' + (x0 + sw / 2) + ',' + (y0 + 2 * sag) + ' ' + (x0 + sw) + ',' + y0;
+        var k = Math.max(3, Math.round(sw / (46 * sc)));
+        for (var j = 0; j < k; j++) {
+          var t = (j + .5) / k, x = x0 + sw * t, y = y0 + 4 * sag * t * (1 - t), ang = Math.atan(4 * sag * (1 - 2 * t) / sw) * 180 / Math.PI, col = COLS[c % COLS.length], tri = c % 2 === 0;
+          var shape = tri ? '<path d="M-13,0 L13,0 L0,36 Z" fill="' + col + '" stroke="' + col + '" stroke-width="3" stroke-linejoin="round"/><path d="M0,0 L13,0 L0,36 Z" fill="#fff" opacity=".2"/>'
+                          : '<path d="M-12,0 L12,0 L12,33 L0,24 L-12,33 Z" fill="' + col + '" stroke="' + col + '" stroke-width="3" stroke-linejoin="round"/><path d="M0,0 L12,0 L12,33 L0,24 Z" fill="#fff" opacity=".2"/>';
+          flags += '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ') scale(' + sc.toFixed(2) + ')"><g class="ny-sw" style="animation-duration:' + (2.6 + (c * 37 % 10) / 10 * 1.2).toFixed(2) + 's;animation-delay:-' + ((c * 53 % 30) / 10).toFixed(1) + 's">' + shape + '<circle cx="0" cy="0" r="2.6" fill="currentColor"/></g></g>';
+          c++;
+        }
+      }
+      s.innerHTML = '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/>' + flags;
+      box.appendChild(s); document.body.appendChild(box);
+    }
     function build() {
       var about = document.querySelector('.about'), h1 = about && about.querySelector('h1');
       if (about && h1) {
@@ -1514,7 +1538,9 @@
         st.appendChild(hat);
       }
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+    var bw = 0, bt; function bRun() { var w = document.documentElement.clientWidth; if (w !== bw) { bw = w; bunting(); } }
+    window.addEventListener('resize', function () { clearTimeout(bt); bt = setTimeout(bRun, 200); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { build(); bRun(); }); else { build(); bRun(); }
   } catch (e) {}
 })();
 </script>
