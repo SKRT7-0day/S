@@ -303,6 +303,19 @@
     .chip:hover .chip-shape, .chip:focus-visible .chip-shape { transform: rotate(45deg) scale(1.12); }
     .chip:hover .chip-icon,  .chip:focus-visible .chip-icon  { transform: scale(1.12); }
     .chip:active .chip-shape { transform: rotate(45deg) scale(.94); }
+    .chip.wig .chip-shape { animation: socShape .6s var(--ease-spring); }
+    .chip.wig .chip-icon { animation: socIcon .6s var(--ease-spring); }
+    @keyframes socShape { 35% { transform: rotate(60deg) scale(1.16); } 100% { transform: none; } }
+    @keyframes socIcon { 20% { transform: rotate(-16deg) scale(1.18); } 50% { transform: rotate(12deg) scale(1.1); } 75% { transform: rotate(-6deg); } 100% { transform: none; } }
+    .soc-tip {
+      position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
+      background: var(--surface-high); color: var(--on-surface); border: 1px solid var(--outline-variant, rgba(128,128,128,.25));
+      padding: 6px 12px; border-radius: 14px; font-weight: 700; font-size: .78rem; line-height: 1.2; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,.18);
+      opacity: 0; transform: translateY(-4px) scale(.94); transition: opacity .18s, transform .3s var(--ease-spring);
+    }
+    .soc-tip.show { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .chip.wig .chip-shape, .chip.wig .chip-icon { animation: none; } }
     .chip:focus-visible::after {
       content: "";
       position: absolute;
@@ -1225,6 +1238,34 @@
         if (willOpen) { item.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
       });
     });
+
+    // Social icons: wiggle when touched + a small name label under the icon
+    (function () {
+      const chips = document.querySelectorAll('.socials .chip');
+      if (!chips.length) return;
+      const tip = document.createElement('div'); tip.className = 'soc-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
+      let hideT;
+      const show = (c, ms) => {
+        tip.textContent = c.dataset.label;
+        const r = c.getBoundingClientRect(), w = tip.offsetWidth;
+        const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+        tip.style.left = x + 'px'; tip.style.top = (r.bottom + 8) + 'px';
+        tip.classList.add('show'); clearTimeout(hideT);
+        if (ms) hideT = setTimeout(() => tip.classList.remove('show'), ms);
+      };
+      const hide = () => { clearTimeout(hideT); tip.classList.remove('show'); };
+      const wig = c => { c.classList.remove('wig'); void c.offsetWidth; c.classList.add('wig'); };
+      chips.forEach(c => {
+        c.dataset.label = c.getAttribute('aria-label') || c.title || '';
+        c.removeAttribute('title');
+        c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { wig(c); show(c); } });
+        c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+        c.addEventListener('pointerdown', e => { wig(c); if (e.pointerType !== 'mouse') show(c, 1600); });
+        c.addEventListener('focus', () => { if (c.matches(':focus-visible')) show(c); });
+        c.addEventListener('blur', hide);
+      });
+      addEventListener('scroll', hide, { passive: true });
+    })();
 
     // Little triangle friend: pops up, blinks, eyes follow the pointer, hops when tapped
     (function () {

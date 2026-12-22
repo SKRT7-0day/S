@@ -79,9 +79,12 @@ input::placeholder, textarea::placeholder { color: var(--on-variant); opacity: .
 .ta textarea, .mirror { font: 500 16px/1.7 "Google Sans Flex", "Readex Pro", system-ui, sans-serif; padding: 0; margin: 0; border: 0; width: 100%; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; }
 .ta textarea { position: relative; display: block; min-height: 84px; resize: none; color: transparent; caret-color: var(--primary); overflow-y: auto; scrollbar-width: none; }
 .ta textarea::-webkit-scrollbar { display: none; }
-.mirror { position: absolute; inset: 14px 18px; overflow: hidden; pointer-events: none; color: var(--on-surface); }
-.mirror .k { animation: ink .8s ease-out both; }
-@keyframes ink { 0% { color: var(--primary); text-shadow: 0 0 14px var(--primary); } 100% { color: var(--on-surface); text-shadow: 0 0 0 transparent; } }
+.mirror { position: absolute; inset: 14px 18px; width: auto; overflow: hidden; pointer-events: none; color: var(--on-surface); }
+.mirror .k { animation: inkIn .32s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes inkIn { 0% { opacity: 0; filter: blur(3px); color: var(--primary); } 60% { opacity: 1; } 100% { opacity: 1; filter: none; color: var(--on-surface); } }
+.mirror .gone { display: inline-block; vertical-align: top; overflow: hidden; white-space: pre; max-width: calc(var(--n) * 1em); animation: inkOut .22s cubic-bezier(.4,0,.8,.6) forwards; }
+@keyframes inkOut { 0% { opacity: .9; } 100% { opacity: 0; max-width: 0; filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .mirror .k { animation: none; } .mirror .gone { display: none; } }
 textarea::placeholder { color: var(--on-variant); }
 .hp { position: absolute; left: -9999px; opacity: 0; height: 0; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
@@ -911,8 +914,10 @@ function paint(v) {
   let p = 0; while (p < max && prev[p] === v[p]) p++;
   let q = 0; while (q < max - p && prev[prev.length - 1 - q] === v[v.length - 1 - q]) q++;
   const mid = v.slice(p, v.length - q);
+  const gone = prev.slice(p, prev.length - q);
   m.replaceChildren(document.createTextNode(v.slice(0, p)));
-  if (mid) m.append(el('span', 'k', mid)); // glowing "ink" on freshly typed letters
+  if (gone && gone.length <= 40 && !/\n/.test(gone)) { const g = el('span', 'gone', gone); g.style.setProperty('--n', gone.length); m.append(g); } // deleted letters shrink away
+  if (mid) m.append(el('span', 'k', mid)); // freshly typed letters fade in
   m.append(document.createTextNode(v.slice(v.length - q) + (v.endsWith('\n') ? '\u200b' : '')));
   prev = v;
 }
