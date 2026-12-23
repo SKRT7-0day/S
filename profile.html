@@ -58,7 +58,7 @@
     .back:hover { border-radius:14px; transform:translateX(-3px); } .back:active { transform:scale(.95); }
     .back svg { width:18px; height:18px; fill:var(--primary); }
 
-    /* hero */
+    /* ───── hero ───── */
     .hero { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px; padding:8px 0 6px; }
     .stage { position:relative; width:clamp(150px,44vw,210px); aspect-ratio:1; display:grid; place-items:center; }
     .stage .back-flower { position:absolute; inset:-6%; width:112%; height:112%; fill:var(--primary-container); animation:spin 28s linear infinite; }
@@ -82,7 +82,7 @@
     .dot { width:9px; height:9px; border-radius:50%; background:#34A853; box-shadow:0 0 0 0 rgba(52,168,83,.6); animation:ping 2s infinite; }
     @keyframes ping { 70% { box-shadow:0 0 0 10px rgba(52,168,83,0); } 100% { box-shadow:0 0 0 0 rgba(52,168,83,0); } }
 
-    /* cards */
+    /* ───── cards ───── */
     /* glyph icons inside library shapes */
     .ico { position:relative; display:inline-grid; place-items:center; width:52px; height:52px; flex:none; }
     .ico-s { position:absolute; inset:0; width:100%; height:100%; fill:var(--c); animation:spin 26s linear infinite; }
@@ -620,7 +620,7 @@
       gl.forEach((g, i) => {
         const w = el('div', 'game'); w.style.animationDelay = (i * .07) + 's'; const cv = el('div', 'cv'), ph = el('div', 'ph');
         const b = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }); b.append(sv('path', { d: COOKIE })); ph.append(b, el('b', '', g.n.charAt(0).toUpperCase())); cv.append(ph);
-        if (Number.isSafeInteger(g.a) && g.a > 0 && g.a < 1e8) { const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.a + '/library_600x900.jpg'; im.onerror = () => im.remove(); cv.append(im); }
+        if (Number.isSafeInteger(g.a) && g.a > 0 && g.a < 1e8) { const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.a + '/library_600x900.jpg'; let st = 0; im.onerror = () => { if (st++ === 0) im.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.a + '/header.jpg'; else im.remove(); }; cv.append(im); }
         w.append(cv, el('strong', '', g.n)); row.append(w);
       });
       c.append(row); frag.append(c);

@@ -854,7 +854,7 @@ $('delPhoto').onclick = async () => {
 // ---- favorite games ----
 let games = [], gTimer = 0, gSeq = 0;
 const cover = id => 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900.jpg';
-function gImg(id) { const i = document.createElement('img'); i.src = cover(id); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => { i.style.visibility = 'hidden'; }; return i; }
+function gImg(id) { const i = document.createElement('img'); i.src = cover(id); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; let st = 0; i.onerror = () => { if (st++ === 0) i.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg'; else i.style.visibility = 'hidden'; }; return i; }
 function renderGames() {
   const L = $('gList'); L.replaceChildren();
   games.forEach((g, i) => {
