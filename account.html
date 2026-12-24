@@ -999,7 +999,7 @@ function enter(user) {
   recovering = false; show('me'); mfaRefresh();
   const meV = document.querySelector('.view.me'); let rdy = false;
   const done = () => { if (rdy) return; rdy = true; $('boot').hidden = true; meV.classList.remove('ld'); confetti($('av')); };
-  meV.classList.add('ld'); $('boot').hidden = false; setTimeout(done, 2500);
+  meV.classList.add('ld'); $('boot').hidden = false; setTimeout(done, 8000);
   const name = (user.user_metadata && user.user_metadata.username) || (user.email || '').split('@')[0] || 'friend';
   $('meName').textContent = name; $('meHandle').textContent = user.email ? '@' + name : '';
   $('avLetter').textContent = name.charAt(0);
