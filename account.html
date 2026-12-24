@@ -60,6 +60,12 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .sub { margin: 0 auto 22px; text-align: center; color: var(--on-variant); max-width: 30ch; font-size: .98rem; }
 
 .view { animation: vin2 .45s var(--ease) both; }
+.boot { display: grid; place-items: center; min-height: 240px; }
+.boot[hidden] { display: none; }
+.boot i { width: 38px; height: 38px; border-radius: 50%; border: 4px solid color-mix(in srgb, var(--primary) 22%, transparent); border-top-color: var(--primary); animation: bootSpin .8s linear infinite; }
+@keyframes bootSpin { to { transform: rotate(360deg); } }
+.card > .view.me.ld { position: absolute; left: 0; right: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .boot i { animation-duration: 2s; } }
 @keyframes vin2 { from { opacity: 0; transform: translateY(14px); } }
 .field { margin-bottom: 14px; }
 .field > label { display: block; font-weight: 750; font-size: .88rem; margin: 0 0 6px 6px; }
@@ -484,12 +490,13 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
   <div class="say" id="say" aria-live="polite"></div>
   <section class="card" id="card">
     <div class="deco a" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M36.97482 18.63939C37.85384 16.00233 38.73286 13.36527 39.61188 10.72822C40.89663 6.87398 43.31206 3.49584 46.54368 1.03365C47.42094 0.36526 48.49308 0.00279 49.59596 0.00174C49.83341 0.00151 50.07087 0.00128 50.30833 0.00106C51.4112 0 52.48403 0.36042 53.36257 1.02713C56.5989 3.48312 59.02079 6.85663 60.31292 10.7084C61.19698 13.34377 62.08105 15.97914 62.96511 18.61451C65.45135 17.37139 67.9376 16.12827 70.42384 14.88515C74.05765 13.06824 78.15432 12.38751 82.18045 12.93158C83.27339 13.07927 84.28781 13.58108 85.06841 14.36019C85.23648 14.52793 85.40454 14.69568 85.57261 14.86343C86.35321 15.64253 86.85696 16.65599 87.00675 17.74864C87.55853 21.77372 86.88564 25.87169 85.07569 29.50898C83.83733 31.99759 82.59897 34.48621 81.36061 36.97482C83.99767 37.85384 86.63473 38.73286 89.27178 39.61188C93.12602 40.89663 96.50416 43.31206 98.96635 46.54368C99.63474 47.42094 99.99721 48.49308 99.99826 49.59596C99.99849 49.83341 99.99872 50.07087 99.99894 50.30833C100 51.4112 99.63958 52.48403 98.97287 53.36257C96.51688 56.5989 93.14337 59.02079 89.2916 60.31292C86.65623 61.19698 84.02086 62.08105 81.38549 62.96511C82.62861 65.45135 83.87173 67.9376 85.11485 70.42384C86.93176 74.05765 87.61249 78.15432 87.06842 82.18045C86.92073 83.27339 86.41892 84.28781 85.63981 85.06841C85.47207 85.23648 85.30432 85.40454 85.13657 85.57261C84.35747 86.35321 83.34401 86.85696 82.25136 87.00675C78.22628 87.55853 74.12831 86.88564 70.49102 85.07569C68.00241 83.83733 65.51379 82.59897 63.02518 81.36061C62.14616 83.99767 61.26714 86.63473 60.38812 89.27178C59.10337 93.12602 56.68794 96.50416 53.45632 98.96635C52.57906 99.63474 51.50692 99.99721 50.40404 99.99826C50.16659 99.99849 49.92913 99.99872 49.69167 99.99894C48.5888 100 47.51597 99.63958 46.63743 98.97287C43.4011 96.51688 40.97921 93.14337 39.68708 89.2916C38.80302 86.65623 37.91895 84.02086 37.03489 81.38549C34.54865 82.62861 32.0624 83.87173 29.57616 85.11485C25.94235 86.93176 21.84568 87.61249 17.81955 87.06842C16.72661 86.92073 15.71219 86.41892 14.93159 85.63981C14.76352 85.47207 14.59546 85.30432 14.42739 85.13657C13.64679 84.35747 13.14304 83.34401 12.99325 82.25136C12.44147 78.22628 13.11436 74.12831 14.92431 70.49102C16.16267 68.00241 17.40103 65.51379 18.63939 63.02518C16.00233 62.14616 13.36527 61.26714 10.72822 60.38812C6.87398 59.10337 3.49584 56.68794 1.03365 53.45632C0.36526 52.57906 0.00279 51.50692 0.00174 50.40404C0.00151 50.16659 0.00128 49.92913 0.00106 49.69167C0 48.5888 0.36042 47.51597 1.02713 46.63743C3.48312 43.4011 6.85663 40.97921 10.7084 39.68708C13.34377 38.80302 15.97914 37.91895 18.61451 37.03489C17.37139 34.54865 16.12827 32.0624 14.88515 29.57616C13.06824 25.94235 12.38751 21.84568 12.93158 17.81955C13.07927 16.72661 13.58108 15.71219 14.36019 14.93159C14.52793 14.76352 14.69568 14.59546 14.86343 14.42739C15.64253 13.64679 16.65599 13.14304 17.74864 12.99325C21.77372 12.44147 25.87169 13.11436 29.50898 14.92431C31.99759 16.16267 34.48621 17.40103 36.97482 18.63939Z"/></svg></div><div class="deco b" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M71.65248 87.28998C69.96478 88.26239 68.39561 89.44054 66.98289 90.80259C66.93294 90.85074 66.883 90.8989 66.83305 90.94705C57.44325 100 42.56941 99.9869 33.19557 90.91742C30.37493 88.18836 26.92722 86.19377 23.15537 85.10891C23.08869 85.08973 23.02202 85.07055 22.95534 85.05137C10.42035 81.44604 2.99478 68.55837 6.16226 55.90565C7.11537 52.09837 7.11888 48.11527 6.17248 44.30632C6.15575 44.23899 6.13902 44.17166 6.12229 44.10432C2.97711 31.44604 10.42537 18.57147 22.96669 14.98823C26.74045 13.91001 30.19166 11.9215 33.01711 9.19741C33.06706 9.14926 33.117 9.1011 33.16695 9.05295C42.55675 0 57.43059 0.0131 66.80443 9.08258C69.62507 11.81164 73.07278 13.80623 76.84463 14.89109C76.91131 14.91027 76.97798 14.92945 77.04466 14.94863C89.57965 18.55396 97.00522 31.44163 93.83774 44.09435C92.88463 47.90163 92.88112 51.88473 93.82752 55.69368C93.84425 55.76101 93.86098 55.82834 93.87771 55.89568C97.02289 68.55396 89.57463 81.42853 77.03331 85.01177C75.14643 85.55088 73.34019 86.31756 71.65248 87.28998Z"/></svg></div>
-    <div class="tabs" id="seg" role="tablist" aria-label="Account">
+    <div class="boot" id="boot" role="status" aria-label="Loading"><i></i></div>
+    <div class="tabs" id="seg" role="tablist" aria-label="Account" hidden>
       <button type="button" class="tab" role="tab" id="tabLogin" aria-selected="true" data-go="login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8z"/></svg>Log in</button><button type="button" class="tab" role="tab" id="tabSignup" aria-selected="false" data-go="signup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c-2.67 0-8 1.33-8 4v2h16v-2c0-2.67-5.33-4-8-4m-9-4V7H4v3H1v2h3v3h2v-3h3v-2m6 2a4 4 0 0 0 4-4 4 4 0 0 0-4-4 4 4 0 0 0-4 4 4 4 0 0 0 4 4"/></svg>Sign up</button>
     </div>
     <div class="msg info warn-cfg" id="cfgWarn" hidden>The account service did not load. Check your connection and refresh the page.</div>
 
-    <div class="view" data-v="login">
+    <div class="view" data-v="login" hidden>
       <h1>Welcome <em>back</em></h1><p class="sub">Log in to manage your server and post on the guestbook.</p>
       <form id="fLogin" novalidate autocomplete="on">
         <div class="field"><label for="lEmail">Email</label><div class="inp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 8-8 5-8-5V6l8 5 8-5m0-2H4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"/></svg><input id="lEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></div></div>
@@ -705,11 +712,12 @@ if (!sb) $('cfgWarn').hidden = false;
 
 // ---------- views ----------
 const views = [...document.querySelectorAll('.view')];
+let started = false;
 let cur = 'login', recovering = /type=recovery/.test(location.hash);
 const REC = { get() { try { return sessionStorage.getItem('skrt_rec') === '1'; } catch (e) { return false; } }, set() { try { sessionStorage.setItem('skrt_rec', '1'); } catch (e) {} }, clear() { try { sessionStorage.removeItem('skrt_rec'); } catch (e) {} } };
 if (recovering) REC.set();
 function show(v) {
-  cur = v;
+  cur = v; started = true; $('boot').hidden = true;
   views.forEach(x => x.hidden = x.dataset.v !== v);
   const tabs = v === 'login' || v === 'signup';
   $('seg').hidden = !tabs;
@@ -989,6 +997,9 @@ function loadPage(user) {
 
 function enter(user) {
   recovering = false; show('me'); mfaRefresh();
+  const meV = document.querySelector('.view.me'); let rdy = false;
+  const done = () => { if (rdy) return; rdy = true; $('boot').hidden = true; meV.classList.remove('ld'); confetti($('av')); };
+  meV.classList.add('ld'); $('boot').hidden = false; setTimeout(done, 2500);
   const name = (user.user_metadata && user.user_metadata.username) || (user.email || '').split('@')[0] || 'friend';
   $('meName').textContent = name; $('meHandle').textContent = user.email ? '@' + name : '';
   $('avLetter').textContent = name.charAt(0);
@@ -999,11 +1010,11 @@ function enter(user) {
     if (r && r.data) { const p = r.data; $('meName').textContent = p.username; $('meHandle').textContent = '@' + p.username; $('avLetter').textContent = p.username.charAt(0);
       if (p.avatar_shape != null) $('avPath').setAttribute('d', SHAPES[p.avatar_shape % SHAPES.length]); if (p.avatar_hue != null) $('av').style.setProperty('--avc', 'hsl(' + p.avatar_hue + ' 80% 42%)');
       curVer = Number.isSafeInteger(p.avatar_ver) ? p.avatar_ver : null; showPhoto(); saveProfile(p.username, p.avatar_hue != null ? p.avatar_hue : 217); }
-  }).catch(() => {});
+  }).catch(() => {}).then(() => { const u = photoUrl(); if (u) { const pi = new Image(); pi.onload = pi.onerror = done; pi.src = u; } else done(); });
   curVer = null; showPhoto(); saveProfile(name, +($('av').style.getPropertyValue('--avc').match(/\d+/) || [217])[0]);
   const nx = new URLSearchParams(location.search).get('next');
   if (nx && /^[A-Za-z0-9_\-./?=&%]+$/.test(nx) && !nx.startsWith('//') && !nx.includes('..')) { $('goBack').href = nx; }
-  mood('happy', 1400); say('Hi, ' + name + '!'); confetti($('av'));
+  mood('happy', 1400); say('Hi, ' + name + '!');
 }
 
 function googleGo(msgId) {
@@ -1152,6 +1163,7 @@ if (sb) {
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recovering = true; REC.set(); show('reset'); } });
   sb.auth.getSession().then(r => { const s = r && r.data && r.data.session; if (recovering || (s && REC.get())) show('reset'); else if (s) gate(s.user); else show('login'); }).catch(() => show('login'));
 } else show('login');
+setTimeout(() => { if (!started) show('login'); }, 6000);
 if (new URLSearchParams(location.search).get('tab') === 'signup') show('signup');
 
 </script>
