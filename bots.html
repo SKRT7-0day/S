@@ -58,7 +58,7 @@
     .back:hover { border-radius:14px; transform:translateX(-3px); } .back:active { transform:scale(.95); }
     .back svg { width:18px; height:18px; fill:var(--primary); }
 
-    /* hero */
+    /* ───── hero ───── */
     .hero { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px; padding:8px 0 6px; }
     .stage { position:relative; width:clamp(150px,44vw,210px); aspect-ratio:1; display:grid; place-items:center; }
     .stage .back-flower { position:absolute; inset:-6%; width:112%; height:112%; fill:var(--primary-container); animation:spin 28s linear infinite; }
@@ -82,7 +82,7 @@
     .dot { width:9px; height:9px; border-radius:50%; background:#34A853; box-shadow:0 0 0 0 rgba(52,168,83,.6); animation:ping 2s infinite; }
     @keyframes ping { 70% { box-shadow:0 0 0 10px rgba(52,168,83,0); } 100% { box-shadow:0 0 0 0 rgba(52,168,83,0); } }
 
-    /* cards */
+    /* ───── cards ───── */
     /* glyph icons inside library shapes */
     .ico { position:relative; display:inline-grid; place-items:center; width:52px; height:52px; flex:none; }
     .ico-s { position:absolute; inset:0; width:100%; height:100%; fill:var(--c); animation:spin 26s linear infinite; }
@@ -463,7 +463,7 @@
       const DISCORD = 'https://discord.gg/Vk8WJhpQW4';
       // ---- add new bots here ----
       const BOTS = [{
-        name: 'SKRT7 Music Bot', logo: 'media/music-logo.webp', shot: 'media/music-player.webp', shotCap: 'The now-playing panel, with cover art, progress bar and buttons.',
+        name: 'SKRT7 Music Bot', logo: 'media/skrt7-music-avatar.webp', shot: 'media/music-player.webp', shotCap: 'The now-playing panel, with cover art, progress bar and buttons.',
         tag: 'Premium sound, nonstop vibes. Play from YouTube, YouTube Music and SoundCloud, with filters, favourites and a guessing game.',
         chips: ['Music', '24/7 mode', 'Arabic + English', 'Slash and ! commands'],
         invite: '', // paste the bot invite link here to show the "Add to server" button
@@ -474,11 +474,13 @@
           ['eq', 'lilac', 'Filters', ['Bass Boost, Nightcore, Slowed, 8D and Karaoke.', 'Each filter has its own icon and a one-line description.']],
           ['loop', 'mint', '24/7 mode', ['<code>!247</code> pins the bot in a voice channel (owner only).', 'Keeps playing random songs when the queue ends, and your requests always go first.', '<code>!st</code> silences it; <code>!p</code> or <code>!r</code> brings it back.', 'Rejoins the channel after a restart.']],
           ['shield', 'rose', 'Permissions', ['DJ role with <code>!dj @role</code> (owner): only DJs control pause, volume and filters.', 'Vote skip needs half of the people in the channel. The requester and DJs skip instantly.', '24/7 and disconnecting the bot while pinned are owner only.']],
-          ['heart', 'sky', 'Extras', ['Favourites: <code>!save</code> <code>!fav</code> <code>!favs</code> <code>!unfav 2</code>, up to 50 songs each.', 'Guess the song game: <code>!g</code> or <code>!g 10</code>, with points and a leaderboard (<code>!top</code>). Accepts Arabic and English answers.', 'Lyrics: <code>!ly</code> opens a Genius search button.', 'Voice channel status: "Now playing: ..." with a random emoji from your server.']]
+          ['heart', 'sky', 'Extras', ['Favourites: <code>!save</code> <code>!fav</code> <code>!favs</code> <code>!unfav 2</code>, up to 50 songs each.', 'Guess the song game: <code>!g</code> or <code>!g 10</code>, with points and a leaderboard (<code>!top</code>). Accepts Arabic and English answers.', 'Lyrics: <code>!ly</code> opens a Genius search button.', 'Voice channel status: "Now playing: ..." with a random emoji from your server.']],
+          ['style', 'lilac', 'Name style', ['Owner command <code>!style</code> changes how the bot name looks in the server: a gold gradient with a different font.', '<code>!style 12</code> tries font number 12, so you can browse the fonts until one fits the server.', '<code>!style off</code> puts the normal name back.']]
         ],
-        cmds: [['!p !r !pl !q', 'Play, random, playlists, queue'], ['!pa !s !st !v !l', 'Pause, skip, stop, volume, leave'], ['!save !fav !favs !unfav !ly', 'Favourites and lyrics'], ['!g !top', 'Guess the song and leaderboard'], ['!247 !dj', 'Owner: 24/7 mode and DJ role'], ['!h', 'Help'], ['/play /random /queue /help', 'Slash commands']]
+        cmds: [['!p !r !pl !q', 'Play, random, playlists, queue'], ['!pa !s !st !v !l', 'Pause, skip, stop, volume, leave'], ['!save !fav !favs !unfav !ly', 'Favourites and lyrics'], ['!g !top', 'Guess the song and leaderboard'], ['!247 !dj', 'Owner: 24/7 mode and DJ role'], ['!style', 'Owner: change the bot name style'], ['!h', 'Help'], ['/play /random /queue /help', 'Slash commands']]
       }];
       const ICON = {
+        style: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
         play: 'M8 5v14l11-7z',
         tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 14v2h8v-2h-8zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
         eq: 'M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z',
