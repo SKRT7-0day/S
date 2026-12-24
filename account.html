@@ -862,7 +862,7 @@ $('delPhoto').onclick = async () => {
 // ---- favorite games ----
 let games = [], gTimer = 0, gSeq = 0;
 const cover = id => 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900.jpg';
-function gImg(id) { const i = document.createElement('img'); i.src = cover(id); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; let st = 0; i.onerror = () => { if (st++ === 0) i.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg'; else i.style.visibility = 'hidden'; }; return i; }
+function gImg(id, alt) { const i = document.createElement('img'); i.src = cover(id); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; let st = 0; i.onerror = () => { if (st === 0) { st = 1; i.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg'; } else if (st === 1 && /^https:\/\/[a-z0-9.-]+\.steamstatic\.com\//.test(alt || '')) { st = 2; i.src = alt; } else i.style.visibility = 'hidden'; }; return i; }
 function renderGames() {
   const L = $('gList'); L.replaceChildren();
   games.forEach((g, i) => {
@@ -895,7 +895,7 @@ async function searchGames(q) {
   if (my !== gSeq) return;
   items.slice(0, 8).forEach(it => {
     if (!Number.isInteger(it.id) || it.id < 1 || typeof it.name !== 'string') return;
-    const b = document.createElement('button'); b.type = 'button'; b.append(gImg(it.id)); const sp = document.createElement('span'); sp.textContent = it.name; b.append(sp);
+    const b = document.createElement('button'); b.type = 'button'; b.append(gImg(it.id, it.img)); const sp = document.createElement('span'); sp.textContent = it.name; b.append(sp);
     b.onclick = () => addGame(it.name, it.id); R.append(b);
   });
   R.append(none); R.hidden = false;
