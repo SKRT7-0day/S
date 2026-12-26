@@ -417,7 +417,7 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
     if (!st) { st = document.createElement('style'); st.id = 'themeOv'; document.head.appendChild(st); }
     st.textContent = css(h);
   }
-  var cur = null;
+  var cur = null, busy = null;
   try { var v = localStorage.getItem(KEY); if (v !== null && v !== '' && !isNaN(+v)) cur = +v; } catch (e) {}
   apply(cur);
 
@@ -461,8 +461,39 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.thm-sw'); if (!b) return;
       var o = OPTS[+b.dataset.i]; cur = o[1];
-      apply(cur); mark();
       try { cur == null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, String(cur)); } catch (err) {}
+      var bt = btn.getBoundingClientRect(), cx = bt.left + bt.width / 2, cy = bt.top + bt.height / 2;
+      function go() { apply(cur); mark(); }
+      if (busy) { try { busy(); } catch (e2) {} busy = null; }
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+      // the new theme grows out of the colour button in the shape of the chosen swatch, with a rim in the chosen colour on its edge (View Transitions)
+      var col = o[1] == null ? '#0B57D0' : 'hsl(' + o[1] + ' 85% 42%)';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#000" d="' + o[2] + '"/></svg>';
+      var u = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+      var vs = document.createElement('style');
+      vs.textContent = '::view-transition-group(skrtrim),::view-transition-image-pair(skrtrim),::view-transition-new(skrtrim){animation:none}::view-transition-old(skrtrim){display:none}' +
+        '::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}' +
+        '::view-transition-new(root){-webkit-mask-image:' + u + ';mask-image:' + u + ';-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:0 0;mask-size:0 0}';
+      document.head.appendChild(vs);
+      var rim = document.createElement('div');
+      rim.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;view-transition-name:skrtrim;background:' + col + ';-webkit-mask-image:' + u + ',' + u + ';mask-image:' + u + ',' + u + ';-webkit-mask-repeat:no-repeat,no-repeat;mask-repeat:no-repeat,no-repeat;-webkit-mask-composite:xor;mask-composite:exclude;-webkit-mask-size:0 0,0 0;mask-size:0 0,0 0';
+      document.body.appendChild(rim);
+      var vt = document.startViewTransition(go);
+      busy = function () { vt.skipTransition(); };
+      vt.ready.then(function () {
+        var d = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)), S = d * 2.7, R = S + 90, h = S / 2, rh = R / 2, P = cx + 'px ' + cy + 'px';
+        var opt = { duration: 1150, easing: 'cubic-bezier(.45,.1,.25,1)', fill: 'forwards' };
+        document.documentElement.animate({
+          webkitMaskSize: ['0px 0px', S + 'px ' + S + 'px'], maskSize: ['0px 0px', S + 'px ' + S + 'px'],
+          webkitMaskPosition: [P, (cx - h) + 'px ' + (cy - h) + 'px'], maskPosition: [P, (cx - h) + 'px ' + (cy - h) + 'px']
+        }, Object.assign({ pseudoElement: '::view-transition-new(root)' }, opt));
+        rim.animate({
+          webkitMaskSize: ['0px 0px,0px 0px', R + 'px ' + R + 'px,' + S + 'px ' + S + 'px'], maskSize: ['0px 0px,0px 0px', R + 'px ' + R + 'px,' + S + 'px ' + S + 'px'],
+          webkitMaskPosition: [P + ',' + P, (cx - rh) + 'px ' + (cy - rh) + 'px,' + (cx - h) + 'px ' + (cy - h) + 'px'], maskPosition: [P + ',' + P, (cx - rh) + 'px ' + (cy - rh) + 'px,' + (cx - h) + 'px ' + (cy - h) + 'px']
+        }, opt);
+      }).catch(function () {});
+      var fin = function () { vs.remove(); rim.remove(); busy = null; };
+      vt.finished.then(fin, fin);
     });
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
     addEventListener('keydown', function (e) { if (e.key === 'Escape') box.classList.remove('open'); });
