@@ -917,6 +917,7 @@
         <img class="avatar js-avatar" id="discordAvatar"
              src="https://i.postimg.cc/L6CkKvJQ/Picsart-26-07-08-19-02-19-729.jpg"
              alt="SKRT7" width="256" height="256" decoding="async">
+      <script>(function(){var i=document.getElementById('discordAvatar'),c='';try{c=localStorage.getItem('skrt_av')||''}catch(e){}if(/^https:\/\/cdn\.discordapp\.com\//.test(c)){i.src=c}else{i.style.opacity='0';i.style.transition='opacity .4s';setTimeout(function(){i.style.opacity=''},3500)}})();</script>
       </div>
 
       <!-- SHOWCASE: one big Material shape that smoothly morphs between your site's sections.
@@ -1190,7 +1191,8 @@
         if (user && user.avatar) {
           const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
           const url = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=512`;
-          document.querySelectorAll('.js-avatar').forEach(i => i.src = url);
+          try { localStorage.setItem('skrt_av', url); } catch (e) {}
+          document.querySelectorAll('.js-avatar').forEach(i => { if (i.src !== url) { i.onload = () => { i.style.opacity = ''; }; i.src = url; } else i.style.opacity = ''; });
         }
       } catch (err) {
         console.error('Lanyard fetch failed:', err);
@@ -1373,12 +1375,14 @@
       const mbub = document.createElement('div'); mbub.className = 'mini-bub'; mbub.setAttribute('role', 'status');
       document.body.appendChild(mini); document.body.appendChild(mbub);
       const meyes = csv.querySelector('.eyes').parentNode, mshines = csv.querySelectorAll('.shine');
-      let footSeen = false, footVis = false, tt;
+      let footSeen = false, footVis = false, forced = false, tt;
       new IntersectionObserver(es => { footVis = es[0].isIntersecting; if (footVis) footSeen = true; upd(); }, { threshold: .2 }).observe(wrap);
       const say = (t, ms) => {
         const el = footVis ? bub : mbub; bub.classList.remove('show'); mbub.classList.remove('show');
+        // nobody on screen to say it? then the little buddy pops up just for this line
+        if (!footVis && !mini.classList.contains('on')) { forced = true; mini.classList.add('on'); }
         el.textContent = t; el.classList.add('show');
-        clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), ms || 2600);
+        clearTimeout(tt); tt = setTimeout(() => { el.classList.remove('show'); if (forced) { forced = false; upd(); } }, ms || 2600);
       };
       b.addEventListener('click', () => tap(b));
       // keep the mini buddy's eyes on the pointer too
@@ -1398,7 +1402,7 @@
       } catch (e) {}
       let greeted = false;
       function upd() {
-        const show = scrollY > 600 && !footVis;
+        const show = (scrollY > 600 && !footVis) || forced;
         if (show !== mini.classList.contains('on')) {
           mini.classList.toggle('on', show);
           if (show && !upd.hinted) { upd.hinted = 1; setTimeout(() => { if (mini.classList.contains('on')) say('tap me to go back up'); }, 700); }
