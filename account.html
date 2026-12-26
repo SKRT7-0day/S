@@ -261,7 +261,13 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .mascot .mey { fill: var(--on-primary-cont); transform-box: fill-box; transform-origin: 50% 50%; transition: transform .25s var(--ease); animation: mblink 5s infinite; }
 .mascot .shine { fill: #fff; transition: transform .12s ease-out, opacity .2s; }
 .mascot #mEyes { transition: transform .14s ease-out; }
-@keyframes mblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes mblink { 0%, 86%, 100% { transform: none; } 88% { transform: scale(1.1, .08); } 91% { transform: scale(.96, 1.1); } 93% { transform: none; } 95% { transform: scale(1.1, .08); } 98% { transform: scale(.96, 1.08); } } }
+.mascot.tap .mey { animation: tapBlink 1s cubic-bezier(.3,.7,.3,1); } .mascot.tap .shine { animation: tapShine 1s ease-out; } .mascot.tap .cheek { opacity: .75; }
+@keyframes tapBlink { 0% { transform: none; } 22% { transform: scale(1.18, .06); } 55% { transform: scale(1.18, .06); } 76% { transform: scale(.94, 1.12); } 90% { transform: scale(1.02, .98); } 100% { transform: none; } }
+@keyframes tapShine { 0% { opacity: 1; } 8%, 62% { opacity: 0; } 80%, 100% { opacity: 1; } }
+@keyframes shineBlink { 0%, 86%, 100% { opacity: 1; } 87.5%, 98.5% { opacity: 0; } }
+.mascot:not(.shy):not(.happy):not(.sleep) .shine { animation: shineBlink 5s infinite; }
+.mascot.sleep .mey { animation: none; transform: scaleY(.08); } .mascot.sleep .shine { opacity: 0; } .mascot { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mascot.shy .mey { animation: none; transform: scaleY(.08); } .mascot.shy .shine { opacity: 0; }
 .mascot.peek .mey { animation: none; transform: scale(.8, .55); }
 .mascot.happy .mey { animation: none; transform: scaleY(.3) translateY(-30%); } .mascot.happy .shine { opacity: 0; } .mascot.happy .cheek { opacity: .8; }
@@ -766,7 +772,7 @@ function show(v) {
   const slot = document.querySelector('.view[data-v="' + v + '"] .vslot');
   if (slot) { slot.append($('vf')); $('vf').hidden = false; } else $('vf').hidden = true;
   document.querySelectorAll('.msg').forEach(m => m.classList.remove('show'));
-  say({ login: 'Welcome back!', signup: 'Hi! Pick a nice name.', forgot: 'It happens to everyone.', reset: 'Make it a good one.' }[v] || '');
+  say({ login: window.timeGreet || 'Welcome back!', signup: 'Hi! Pick a nice name.', forgot: 'It happens to everyone.', reset: 'Make it a good one.' }[v] || '');
   const first = document.querySelector('.view[data-v="' + v + '"] input'); if (first && !matchMedia('(pointer:coarse)').matches) first.focus();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
@@ -1050,12 +1056,12 @@ function enter(user) {
   sb.from('profiles').select('username,avatar_shape,avatar_hue,avatar_ver').eq('id', user.id).maybeSingle().then(r => {
     if (r && r.data) { const p = r.data; $('meName').textContent = p.username; $('meHandle').textContent = '@' + p.username; $('avLetter').textContent = p.username.charAt(0);
       if (p.avatar_shape != null) $('avPath').setAttribute('d', SHAPES[p.avatar_shape % SHAPES.length]); if (p.avatar_hue != null) $('av').style.setProperty('--avc', 'hsl(' + p.avatar_hue + ' 80% 42%)');
-      curVer = Number.isSafeInteger(p.avatar_ver) ? p.avatar_ver : null; showPhoto(); saveProfile(p.username, p.avatar_hue != null ? p.avatar_hue : 217); }
+      curVer = Number.isSafeInteger(p.avatar_ver) ? p.avatar_ver : null; showPhoto(); saveProfile(p.username, p.avatar_hue != null ? p.avatar_hue : 217); say('Hi, ' + p.username + '!'); }
   }).catch(() => {}).then(() => { const u = photoUrl(); if (u) { const pi = new Image(); pi.onload = pi.onerror = done; pi.src = u; } else done(); });
   curVer = null; showPhoto(); saveProfile(name, +($('av').style.getPropertyValue('--avc').match(/\d+/) || [217])[0]);
   const nx = new URLSearchParams(location.search).get('next');
   if (nx && /^[A-Za-z0-9_\-./?=&%]+$/.test(nx) && !nx.startsWith('//') && !nx.includes('..')) { $('goBack').href = nx; }
-  mood('happy', 1400); say('Hi, ' + name + '!');
+  mood('happy', 1400); setTimeout(() => { if (!$('say').textContent) say('Hi, ' + $('meName').textContent + '!'); }, 2500);
 }
 
 function googleGo(msgId) {
@@ -1127,6 +1133,28 @@ function lookAt(cx, cy) {
 }
 addEventListener('pointermove', e => lookAt(e.clientX, e.clientY), { passive: true });
 addEventListener('pointerdown', e => lookAt(e.clientX, e.clientY), { passive: true });
+// extras: party hat in the new-year season, taps, colour reactions, sleeping when idle, time-of-day greeting
+(function () {
+  const nd = new Date(), nm = nd.getMonth();
+  if (nm === 11 || (nm === 0 && nd.getDate() <= 10)) {
+    const hat = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    hat.innerHTML = '<g transform="translate(6 17) scale(.85) rotate(14 60 30)"><polygon points="44,32 62,-4 80,32" fill="#FF6B8B"/><rect x="42" y="29" width="40" height="7" rx="3.5" fill="#fff"/><circle cx="62" cy="-5" r="5" fill="#fff"/><circle cx="56" cy="18" r="2.4" fill="#FFD84D"/><circle cx="66" cy="10" r="2.4" fill="#7DE3FF"/></g>';
+    mas.querySelector('svg').appendChild(hat);
+  }
+  const tl = ['boop!', 'hehe', 'that tickles', 'hi hi!', 'thanks for visiting'];
+  let ti = 0;
+  mas.addEventListener('click', () => { wake(); mas.classList.remove('tap'); void mas.offsetWidth; mas.classList.add('tap'); setTimeout(() => mas.classList.remove('tap'), 1000); say(tl[ti++ % tl.length], 2200); });
+  const cl = ['nice colour!', 'ooh, that suits you', 'fancy!', 'I like this one'];
+  let ci = 0;
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.thm-sw')) setTimeout(() => { mood('happy', 900); say(cl[ci++ % cl.length], 2400); }, 900); });
+  let last = Date.now(), asleep = false;
+  function wake() { last = Date.now(); if (asleep) { asleep = false; mas.classList.remove('sleep'); say('oh! hi again', 1800); } }
+  window.mascotWake = wake;
+  ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(n => addEventListener(n, wake, { passive: true }));
+  setInterval(() => { if (!asleep && !document.hidden && Date.now() - last > 30000 && !focusInp) { asleep = true; mas.classList.add('sleep'); say('zZz…', 6000); } }, 4000);
+  const h = nd.getHours();
+  window.timeGreet = h >= 5 && h < 12 ? 'Good morning!' : h >= 12 && h < 18 ? 'Good afternoon!' : h >= 18 && h < 23 ? 'Good evening!' : 'Still awake?';
+})();
 function watch(inp) { const r = inp.getBoundingClientRect(); const f = Math.min(1, inp.value.length / 26); look(-5 + f * 10, 4); }
 document.querySelectorAll('.inp input').forEach(inp => {
   const pw = inp.type === 'password';

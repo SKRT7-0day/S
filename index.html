@@ -466,7 +466,7 @@
     .buddy.look .eye { transform-box: fill-box; transform-origin: center; animation: wide .5s var(--ease-spring); }
     @keyframes wide { 40% { transform: scale(1.15, 1.08); } }
     .buddy .eyes { transform-box: fill-box; transform-origin: center bottom; animation: blink 4.5s infinite; }
-    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    @keyframes blink { 0%, 86%, 100% { transform: none; } 88% { transform: scale(1.1, .08); } 91% { transform: scale(.96, 1.1); } 93% { transform: none; } 95% { transform: scale(1.1, .08); } 98% { transform: scale(.96, 1.08); } }
     
     .bubble {
       position: absolute; right: calc(clamp(20px, 8%, 110px) + 142px); bottom: calc(100% + 22px); z-index: 3;
@@ -478,6 +478,18 @@
     }
     .bubble.show { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) { .buddy .eyes { animation: none; } }
+
+    /* buddy extras: sleeping, party hat, little buddy peeking in the corner while you scroll */
+    .buddy.sleep .eyes { animation: none; transform: scaleY(.1); }
+    .buddy .hat { pointer-events: none; }
+    .mini { position: fixed; right: 14px; bottom: 0; width: 70px; height: 56px; overflow: hidden; z-index: 800; pointer-events: none; transform: translateY(100%); transition: transform .6s var(--ease-spring); }
+    .mini.on { transform: none; }
+    .mini .mini-b { left: 0; top: 6px; width: 70px; height: 55px; transform: none; transition: none; pointer-events: auto; }
+    .buddy.tap .eyes { animation: tapBlink 1s cubic-bezier(.3,.7,.3,1); }
+    .buddy.tap .cheek { opacity: .7; }
+    @keyframes tapBlink { 0% { transform: none; } 22% { transform: scale(1.18, .06); } 55% { transform: scale(1.18, .06); } 76% { transform: scale(.94, 1.12); } 90% { transform: scale(1.02, .98); } 100% { transform: none; } }
+    .mini-bub { position: fixed; right: 92px; bottom: 16px; z-index: 801; background: var(--surface); color: var(--on-surface); border: 2px solid var(--outline); padding: 6px 12px; border-radius: 16px 16px 4px 16px; font-weight: 600; font-size: .82rem; font-variation-settings: "ROND" 100; white-space: nowrap; max-width: calc(100vw - 120px); opacity: 0; transform: translateY(6px) scale(.9); pointer-events: none; transition: opacity .25s, transform .4s var(--ease-spring); }
+    .mini-bub.show { opacity: 1; transform: none; }
 
 
 
@@ -1340,6 +1352,72 @@
         bub.textContent = lines[n++ % lines.length]; bub.classList.add('show');
         clearTimeout(t); t = setTimeout(() => bub.classList.remove('show'), 1800);
       });
+    })();
+
+    // Buddy 2.0: greets by time of day, reacts to colour changes, falls asleep when idle, follows you down the page as a little corner buddy
+    (function () {
+      const tap = el => { el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 1000); };
+      const b = document.getElementById('buddy'), bub = document.getElementById('buddyBubble'), wrap = document.querySelector('.foot-wrap');
+      if (!b || !bub || !wrap) return;
+      const svg = b.querySelector('svg');
+      const nd = new Date(), nm = nd.getMonth(), nday = nd.getDate();
+      if (nm === 11 || (nm === 0 && nday <= 10)) {
+        const hat = document.createElementNS('http://www.w3.org/2000/svg', 'g'); hat.setAttribute('class', 'hat');
+        hat.innerHTML = '<g transform="translate(6 17) scale(.85) rotate(14 60 30)"><polygon points="44,32 62,-4 80,32" fill="#FF6B8B"/><rect x="42" y="29" width="40" height="7" rx="3.5" fill="#fff"/><circle cx="62" cy="-5" r="5" fill="#fff"/><circle cx="56" cy="18" r="2.4" fill="#FFD84D"/><circle cx="66" cy="10" r="2.4" fill="#7DE3FF"/></g>';
+        svg.appendChild(hat);
+      }
+      // little copy that peeks from the bottom-right corner
+      const mini = document.createElement('div'); mini.className = 'mini';
+      const mb = document.createElement('button'); mb.className = 'buddy mini-b in'; mb.type = 'button'; mb.setAttribute('aria-label', 'Little buddy: back to top');
+      const csv = svg.cloneNode(true); csv.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); mb.appendChild(csv); mini.appendChild(mb);
+      const mbub = document.createElement('div'); mbub.className = 'mini-bub'; mbub.setAttribute('role', 'status');
+      document.body.appendChild(mini); document.body.appendChild(mbub);
+      const meyes = csv.querySelector('.eyes').parentNode, mshines = csv.querySelectorAll('.shine');
+      let footSeen = false, footVis = false, tt;
+      new IntersectionObserver(es => { footVis = es[0].isIntersecting; if (footVis) footSeen = true; upd(); }, { threshold: .2 }).observe(wrap);
+      const say = (t, ms) => {
+        const el = footVis ? bub : mbub; bub.classList.remove('show'); mbub.classList.remove('show');
+        el.textContent = t; el.classList.add('show');
+        clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), ms || 2600);
+      };
+      b.addEventListener('click', () => tap(b));
+      // keep the mini buddy's eyes on the pointer too
+      addEventListener('pointermove', e => {
+        if (!mini.classList.contains('on')) return;
+        const r = mb.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .55), d = Math.hypot(dx, dy) || 1, k = Math.min(5, d / 40);
+        meyes.style.transform = `translate(${(dx / d * k).toFixed(2)}px, ${(Math.min(0, dy / d * k) * .8).toFixed(2)}px)`;
+      }, { passive: true });
+      // 3 - greeting
+      const h = new Date().getHours();
+      let greet = h >= 5 && h < 12 ? 'good morning!' : h >= 12 && h < 18 ? 'good afternoon!' : h >= 18 && h < 23 ? 'good evening!' : 'still awake?';
+      try {
+        const last = +localStorage.getItem('skrt_seen') || 0, day = 864e5;
+        if (last && Date.now() - last > 3 * day) greet = 'long time no see! I missed you';
+        else if (last && Date.now() - last > 2 * 36e5) greet = 'welcome back! ' + greet;
+        localStorage.setItem('skrt_seen', String(Date.now()));
+      } catch (e) {}
+      let greeted = false;
+      function upd() {
+        const show = scrollY > 600 && !footVis;
+        if (show !== mini.classList.contains('on')) {
+          mini.classList.toggle('on', show);
+          if (show && !upd.hinted) { upd.hinted = 1; setTimeout(() => { if (mini.classList.contains('on')) say('tap me to go back up'); }, 700); }
+        }
+        if (footVis && !greeted) { greeted = true; setTimeout(() => say(greet, 3200), 1500); }
+      }
+      let raf = 0; addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; upd(); }); }, { passive: true }); upd();
+      mb.addEventListener('click', () => { tap(mb); say('up we go!', 1400); scrollTo({ top: 0, behavior: 'smooth' }); });
+      // 4 - reacts to the colour picker
+      const colourLines = ['nice colour!', 'ooh, that suits you', 'fancy!', 'I like this one'];
+      let ci = 0;
+      document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.thm-sw')) setTimeout(() => say(colourLines[ci++ % colourLines.length]), 900); });
+      // 5 - falls asleep when nobody touches the page, wakes up on any touch
+      let last = Date.now(), asleep = false;
+      const wake = () => { last = Date.now(); if (asleep) { asleep = false; b.classList.remove('sleep'); mb.classList.remove('sleep'); say('oh! hi again', 1800); } };
+      ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(n => addEventListener(n, wake, { passive: true }));
+      setInterval(() => {
+        if (!asleep && !document.hidden && Date.now() - last > 30000) { asleep = true; b.classList.add('sleep'); mb.classList.add('sleep'); say('zZz…', 6000); }
+      }, 4000);
     })();
 
     // Entrance + scroll-reveal: things spring in when the page opens and as you scroll down (and again going back up)
