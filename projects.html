@@ -1122,7 +1122,7 @@
         <div class="actions">
           ${project.comingSoon
             ? `<a href="#" class="project-link disabled">Not Available Yet</a>`
-            : `<a href="${project.repoUrl || '#'}" target="_blank" class="project-link">View Project</a>
+            : `<a href="${project.repoUrl || '#'}" target="_blank" rel="noopener noreferrer" class="project-link">View Project</a>
                <button class="star-btn" id="star-btn-${project.id}" disabled>
                  <svg class="star-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8L12 3.4z"/></svg> <span class="star-count">-</span>
                </button>`
@@ -1329,7 +1329,7 @@
         <div class="ai-result-card">
           <p class="ai-result-title"><i class="mi mi-creation"></i> ${best.project.title}</p>
           <p class="ai-result-reason">Matches what you picked (${matchedInterests}) better than the others.</p>
-          <a href="${best.project.repoUrl || '#'}" target="_blank" class="ai-result-link">
+          <a href="${best.project.repoUrl || '#'}" target="_blank" rel="noopener noreferrer" class="ai-result-link">
             View this project <i class="mi mi-arrow-right"></i>
           </a>
         </div>
