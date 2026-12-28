@@ -501,3 +501,9 @@
 
   
 .thm-slot{box-sizing:border-box;width:100%;max-width:1120px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 0;display:flex;justify-content:flex-end;position:relative;z-index:900;direction:ltr}
+
+/* button feel: raised edge + soft shadow, pressed-in on tap */
+.btn, .cta, .pill, button.sc-chip, button.key { box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.2), 0 4px 10px rgba(0,0,0,.22); }
+.btn:active, .cta:active, .pill:active, button.sc-chip:active, button.key:active { transform: translateY(2px) scale(.97); box-shadow: inset 0 3px 6px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.2); }
+.btn[disabled], .btn[disabled]:active { box-shadow: none; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) { .btn:active, .cta:active, .pill:active, button.sc-chip:active, button.key:active { transform: none; } }
