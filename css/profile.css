@@ -218,6 +218,8 @@
   .endcard .cta{margin-top:8px}
   @media (max-width:620px){.lk{flex-basis:100%}}
 
+.pf-handle { margin-top: -6px; font-weight: 700; opacity: .7; font-size: 1rem; }
+.pf-presence{display:inline-flex;align-items:center;gap:8px;margin:2px auto 10px;padding:7px 16px;border-radius:999px;background:var(--surface-container);font-weight:700;font-size:.92rem}.pf-presence[hidden]{display:none}.pf-presence i{width:11px;height:11px;border-radius:50%;background:#80848e}.pf-presence.online i{background:#23a55a}.pf-presence.idle i{background:#f0b232}.pf-presence.dnd i{background:#f23f43}
 /* button feel: raised edge + soft shadow, pressed-in on tap */
 .btn,
 .cta,
