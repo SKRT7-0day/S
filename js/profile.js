@@ -165,8 +165,12 @@
     }
     if (typeof p.status === 'string' && p.status.trim()) { const st = el('div', 'pf-status'); st.append(el('i'), document.createTextNode(p.status.trim().slice(0, 32))); hero.append(st); }
     const row = el('div', 'brow');
-    (Array.isArray(p.badges) ? p.badges : []).filter(k => BDG[k]).slice(0, 5).forEach(k => { const t = el('span', 'btag'); t.append(badgeSvg(k), document.createTextNode(BDG[k][0])); row.append(t); });
-    if (Number.isInteger(p.dflags) && p.dflags > 0) DFL.filter(f => p.dflags & f[0]).forEach(f => { const t = el('span', 'btag'), s = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }), g = sv('g', { transform: 'translate(27 27) scale(1.9)' }); g.append(sv('path', { fill: '#fff', d: f[3] })); s.append(sv('path', { fill: f[2], d: COOKIE }), g); t.append(s, document.createTextNode(f[1])); row.append(t); });
+    const bd = el('div', 'brow bd'), note = el('div', 'bnote'); note.hidden = true; let noteOn = null;
+    const BDESC = { bug_hunter: 'Found and reported a bug on the site.', supporter: 'Supports the site.', early: 'Joined in the early days.', discord: 'Linked a Discord account.', secret: 'Found the hidden secret.', complete: 'Filled in the whole profile.', popular: 'Lots of people visit this page.' };
+    const addB = (svg, name, desc) => { const b = el('button', 'bico'); b.type = 'button'; b.setAttribute('aria-label', name); b.append(svg); b.onclick = () => { if (noteOn === b) { note.hidden = true; noteOn = null; b.classList.remove('on'); return; } bd.querySelectorAll('.on').forEach(x => x.classList.remove('on')); noteOn = b; b.classList.add('on'); note.textContent = ''; note.append(el('b', '', name), document.createTextNode(desc ? ' \u00b7 ' + desc : '')); note.hidden = false; }; bd.append(b); };
+    (Array.isArray(p.badges) ? p.badges : []).filter(k => BDG[k]).slice(0, 5).forEach(k => addB(badgeSvg(k), BDG[k][0], BDESC[k] || ''));
+    if (Number.isInteger(p.dflags) && p.dflags > 0) DFL.filter(f => p.dflags & f[0]).forEach(f => { const s2 = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }), g = sv('g', { transform: 'translate(27 27) scale(1.9)' }); g.append(sv('path', { fill: '#fff', d: f[3] })); s2.append(sv('path', { fill: f[2], d: COOKIE }), g); addB(s2, f[1], 'Badge from Discord.'); });
+    if (bd.children.length) hero.append(bd, note);
     const dt = p.joined ? new Date(p.joined) : null;
     if (dt && !isNaN(dt)) { const j = el('span', 'joined'), c = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); c.append(sv('path', { d: CAL })); j.append(c, document.createTextNode('Joined ' + dt.toLocaleDateString('en', { month: 'short', year: 'numeric' }))); row.append(j); }
     if (Number.isInteger(p.views)) { const j = el('span', 'joined'), c = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }), vt = document.createTextNode(vlabel(p.views)); c.append(sv('path', { d: EYE })); j.append(c, vt); row.append(j); bumpView(p, vt); }
