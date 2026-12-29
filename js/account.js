@@ -146,7 +146,7 @@ async function needToken(msgId) { const t = await getToken(); if (!t) note(msgId
 // ---------- forms ----------
 // ---------- profile photo ----------
 let curUser = null, curVer = null, curBadges = [];
-const BDG = {bug_hunter:['Bug hunter','#EA4335','M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z'],supporter:['Supporter','#2E9E4F','M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'],early:['Early member','#F9AB00','M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'],secret:['Secret finder','#E91E8C','M19 3H5L2 9l10 12L22 9l-3-6zM9.62 8l1.5-3h1.76l1.5 3H9.62zM11 10v6.68L5.44 10H11zm2 0h5.56L13 16.68V10zm6.26-2h-2.65l-1.5-3h2.65l1.5 3zM6.24 5h2.65l-1.5 3H4.74l1.5-3z'],complete:['All set','#1A73E8','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'],popular:['Popular','#A142F4','M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z']};
+const BDG = {bug_hunter:['Bug hunter','#EA4335','M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z'],supporter:['Supporter','#2E9E4F','M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'],early:['Early member','#F9AB00','M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'],discord:['Discord linked','#5865F2','M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z'],secret:['Secret finder','#E91E8C','M19 3H5L2 9l10 12L22 9l-3-6zM9.62 8l1.5-3h1.76l1.5 3H9.62zM11 10v6.68L5.44 10H11zm2 0h5.56L13 16.68V10zm6.26-2h-2.65l-1.5-3h2.65l1.5 3zM6.24 5h2.65l-1.5 3H4.74l1.5-3z'],complete:['All set','#1A73E8','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'],popular:['Popular','#A142F4','M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z']};
 const BDG_SHAPE = 'M50 0.5154C52.56129 0.5154 55.12257 1.54619 57.00088 3.60779C59.49293 6.343 63.34969 7.37642 66.87547 6.25367C72.19039 4.5612 77.80961 7.80546 79.00135 13.25456C79.79192 16.86934 82.61526 19.69269 86.23005 20.48325C91.67914 21.67499 94.9234 27.29422 93.23093 32.60914C92.10819 36.13492 93.1416 39.99168 95.87682 42.48372C100 46.24034 100 52.72886 95.87682 56.48548C93.1416 58.97753 92.10819 62.83429 93.23093 66.36007C94.9234 71.67499 91.67914 77.29422 86.23005 78.48595C82.61526 79.27652 79.79192 82.09986 79.00135 85.71465C77.80961 91.16374 72.19039 94.408 66.87547 92.71553C63.34969 91.59279 59.49293 92.6262 57.00088 95.36142C53.24426 99.4846 46.75574 99.4846 42.99912 95.36142C40.50707 92.6262 36.65031 91.59279 33.12453 92.71553C27.80961 94.408 22.19039 91.16374 20.99865 85.71465C20.20808 82.09986 17.38474 79.27652 13.76995 78.48595C8.32086 77.29422 5.0766 71.67499 6.76907 66.36007C7.89181 62.83429 6.8584 58.97753 4.12318 56.48548C0 52.72886 0 46.24034 4.12318 42.48372C6.8584 39.99168 7.89181 36.13492 6.76907 32.60914C5.0766 27.29422 8.32086 21.67499 13.76995 20.48325C17.38474 19.69269 20.20808 16.86934 20.99865 13.25456C22.19039 7.80546 27.80961 4.5612 33.12453 6.25367C36.65031 7.37642 40.50707 6.343 42.99912 3.60779C44.87743 1.54619 47.43871 0.5154 50 0.5154Z';
 function hueNow() { return +($('av').style.getPropertyValue('--avc').match(/\d+/) || [217])[0]; }
 function renderMyBadges() {
@@ -188,7 +188,7 @@ function showPhoto() {
 async function squareJpeg(file) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch (e) { bmp = await new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); no(new Error('bad')); }; i.src = u; }); }
+  catch (e) { if (file instanceof HTMLImageElement) throw e; bmp = await new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); no(new Error('bad')); }; i.src = u; }); }
   const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, s = Math.min(w, h);
   if (!s || w * h > 80e6) throw new Error('bad');
   const c = document.createElement('canvas'); c.width = c.height = 384;
@@ -213,6 +213,21 @@ $('photoFile').onchange = async e => {
   } catch (er) {
     note('mMe', er.message === 'type' ? 'Please choose a JPG, PNG or WebP image.' : er.message === 'size' ? 'That image is too large (max 15 MB).' : 'Could not upload the photo. Try another image.');
   }
+  b.disabled = false;
+};
+// Discord profile: only offered when the account is linked to Discord. The server reads the name and photo from the linked Discord account itself, and the choice can be undone at any time
+let discOn = false;
+function hasDiscord() { return !!(curUser && (curUser.identities || []).some(i => i.provider === 'discord')); }
+function discLabel() { $('discPhoto').querySelector('span').textContent = discOn ? 'Back to my profile' : 'Use Discord profile'; }
+$('discPhoto').onclick = async () => {
+  if (!hasDiscord() || !sb) return;
+  const b = $('discPhoto'); b.disabled = true; $('mMe').className = 'msg';
+  try {
+    const r = await sb.rpc('set_discord_profile', { p_on: !discOn });
+    if (r.error) throw r.error;
+    discOn = !discOn; discLabel();
+    note('mMe', discOn ? 'Your page now shows your Discord name and photo.' : 'Your own profile is back.', 'ok');
+  } catch (er) { note('mMe', 'Could not change this. Try again later.'); }
   b.disabled = false;
 };
 $('delPhoto').onclick = async () => {
@@ -354,12 +369,12 @@ $('pgSave').onclick = async () => {
 function loadPage(user) {
   $('pg').hidden = false; games = []; renderGames(); $('lrows').replaceChildren(); $('addLink').hidden = false;
   const nm = $('meName').textContent; $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
-  sb.from('profiles').select('username,bio,links,games,is_public,listed,theme,views,status').eq('id', user.id).maybeSingle().then(r => {
+  sb.from('profiles').select('username,bio,links,games,is_public,listed,theme,views,status,discord_on').eq('id', user.id).maybeSingle().then(r => {
     if (!r || !r.data) return; const p = r.data;
     $('bio').value = typeof p.bio === 'string' ? p.bio : ''; $('bioN').textContent = $('bio').value.length;
     (Array.isArray(p.links) ? p.links : []).slice(0, 5).forEach(l => { if (l && typeof l.k === 'string' && typeof l.h === 'string') addRow(l.k, l.h); });
     games = (Array.isArray(p.games) ? p.games : []).filter(g => g && typeof g.n === 'string').slice(0, 6).map(g => Number.isInteger(g.a) && g.a > 0 ? { n: g.n, a: g.a } : { n: g.n }); renderGames();
-    setVis(p.is_public !== false); setListed(p.listed !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
+    discOn = p.discord_on === true; discLabel(); setVis(p.is_public !== false); setListed(p.listed !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
   }).catch(() => {});
 }
 
@@ -373,7 +388,7 @@ function enter(user) {
   $('avLetter').textContent = name.charAt(0);
   let si = 0, hue = 217; for (const c of name) si = (si * 31 + c.charCodeAt(0)) % 9; hue = (si * 40 + 217) % 360;
   $('avPath').setAttribute('d', SHAPES[si]); $('av').style.setProperty('--avc', 'hsl(' + hue + ' 80% 42%)');
-  curUser = user; loadPage(user); sb.from('user_badges').select('badge').then(r => { curBadges = ((r && r.data) || []).map(x => x.badge).filter(k => BDG[k]); renderMyBadges(); if ($('meName').textContent !== 'friend') saveProfile($('meName').textContent, hueNow()); }).catch(() => {});
+  curUser = user; $('discPhoto').hidden = !hasDiscord(); if (hasDiscord() && sb) { sb.rpc('claim_discord_badge').then(r => { if (r && r.data === true && !curBadges.includes('discord')) { curBadges.push('discord'); renderMyBadges(); } }).catch(() => {}); } loadPage(user); sb.from('user_badges').select('badge').then(r => { curBadges = ((r && r.data) || []).map(x => x.badge).filter(k => BDG[k]); renderMyBadges(); if ($('meName').textContent !== 'friend') saveProfile($('meName').textContent, hueNow()); }).catch(() => {});
   sb.from('profiles').select('username,avatar_shape,avatar_hue,avatar_ver').eq('id', user.id).maybeSingle().then(r => {
     if (r && r.data) { const p = r.data; $('meName').textContent = p.username; $('meHandle').textContent = '@' + p.username; $('avLetter').textContent = p.username.charAt(0);
       if (p.avatar_shape != null) $('avPath').setAttribute('d', SHAPES[p.avatar_shape % SHAPES.length]); if (p.avatar_hue != null) $('av').style.setProperty('--avc', 'hsl(' + p.avatar_hue + ' 80% 42%)');
@@ -603,7 +618,16 @@ $('mfaOk').onclick = async () => {
 // ---------- start ----------
 if (sb) {
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recovering = true; REC.set(); show('reset'); } });
-  sb.auth.getSession().then(r => { const s = r && r.data && r.data.session; if (recovering || (s && REC.get())) show('reset'); else if (s) gate(s.user); else show('login'); }).catch(() => show('login'));
+  // right after signing in with Discord the page holds a one-time Discord token: hand it to our Worker, which asks Discord for the account's public badges and saves them (the browser is never trusted with the badges themselves)
+  const sendFlags = s => {
+    try {
+      if (!s || !s.provider_token || !s.user || (s.user.app_metadata || {}).provider !== 'discord') return;
+      if (sessionStorage.getItem('skrt_dflags') === s.provider_token.slice(0, 12)) return;
+      sessionStorage.setItem('skrt_dflags', s.provider_token.slice(0, 12));
+      fetch(UP_URL + '/api/discord-flags', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: s.provider_token }) }).catch(() => {});
+    } catch (e) {}
+  };
+  sb.auth.getSession().then(r => { const s = r && r.data && r.data.session; sendFlags(s); if (recovering || (s && REC.get())) show('reset'); else if (s) gate(s.user); else show('login'); }).catch(() => show('login'));
 } else show('login');
 setTimeout(() => { if (!started) show('login'); }, 6000);
 if (new URLSearchParams(location.search).get('tab') === 'signup') show('signup');
