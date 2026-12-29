@@ -218,8 +218,8 @@ $('photoFile').onchange = async e => {
 // Discord profile: only offered when the account is linked to Discord. The server reads the name and photo from the linked Discord account itself, and the choice can be undone at any time
 let discOn = false;
 function hasDiscord() { return !!(curUser && (curUser.identities || []).some(i => i.provider === 'discord')); }
-function discLabel() { $('discPhoto').querySelector('span').textContent = discOn ? 'Back to my profile' : 'Use Discord profile'; }
-$('discPhoto').onclick = async () => {
+function discLabel() { const dp = $('discPhoto'); if (dp) dp.querySelector('span').textContent = discOn ? 'Back to my profile' : 'Use Discord profile'; }
+if ($('discPhoto')) $('discPhoto').onclick = async () => {
   if (!hasDiscord() || !sb) return;
   const b = $('discPhoto'); b.disabled = true; $('mMe').className = 'msg';
   try {
@@ -388,7 +388,7 @@ function enter(user) {
   $('avLetter').textContent = name.charAt(0);
   let si = 0, hue = 217; for (const c of name) si = (si * 31 + c.charCodeAt(0)) % 9; hue = (si * 40 + 217) % 360;
   $('avPath').setAttribute('d', SHAPES[si]); $('av').style.setProperty('--avc', 'hsl(' + hue + ' 80% 42%)');
-  curUser = user; $('discPhoto').hidden = !hasDiscord(); if (hasDiscord() && sb) { sb.rpc('claim_discord_badge').then(r => { if (r && r.data === true && !curBadges.includes('discord')) { curBadges.push('discord'); renderMyBadges(); } }).catch(() => {}); } loadPage(user); sb.from('user_badges').select('badge').then(r => { curBadges = ((r && r.data) || []).map(x => x.badge).filter(k => BDG[k]); renderMyBadges(); if ($('meName').textContent !== 'friend') saveProfile($('meName').textContent, hueNow()); }).catch(() => {});
+  curUser = user; if ($('discPhoto')) $('discPhoto').hidden = !hasDiscord(); if (hasDiscord() && sb) { sb.rpc('claim_discord_badge').then(r => { if (r && r.data === true && !curBadges.includes('discord')) { curBadges.push('discord'); renderMyBadges(); } }).catch(() => {}); } loadPage(user); sb.from('user_badges').select('badge').then(r => { curBadges = ((r && r.data) || []).map(x => x.badge).filter(k => BDG[k]); renderMyBadges(); if ($('meName').textContent !== 'friend') saveProfile($('meName').textContent, hueNow()); }).catch(() => {});
   sb.from('profiles').select('username,avatar_shape,avatar_hue,avatar_ver').eq('id', user.id).maybeSingle().then(r => {
     if (r && r.data) { const p = r.data; $('meName').textContent = p.username; $('meHandle').textContent = '@' + p.username; $('avLetter').textContent = p.username.charAt(0);
       if (p.avatar_shape != null) $('avPath').setAttribute('d', SHAPES[p.avatar_shape % SHAPES.length]); if (p.avatar_hue != null) $('av').style.setProperty('--avc', 'hsl(' + p.avatar_hue + ' 80% 42%)');
