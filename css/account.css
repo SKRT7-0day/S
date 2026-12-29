@@ -180,7 +180,8 @@ h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
 .pg .gres .gnone { font-weight: 600; color: var(--on-variant); min-height: 44px; }
 .pg .tip { margin: 0 0 10px; font-size: .82rem; color: var(--on-variant); }
 .photo-row[hidden] { display: none; }
-.photo-row { display: flex; gap: 8px; justify-content: center; margin: -8px 0 18px; }
+.photo-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: -8px 0 18px; }
+.photo-row .mini { white-space: nowrap; padding: 0 14px; height: 38px; font-size: .92rem; }
 .mini { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--surface-container); color: var(--on-surface); font: 700 .88rem "Google Sans Flex", "Readex Pro", sans-serif; cursor: pointer; transition: border-radius .4s var(--ease), transform .3s var(--ease), opacity .2s; }
 .mini:hover { border-radius: 12px; } .mini:active { transform: scale(.94); } .mini:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; } .mini[disabled] { opacity: .5; pointer-events: none; }
 .mini svg { width: 18px; height: 18px; fill: currentColor; }
