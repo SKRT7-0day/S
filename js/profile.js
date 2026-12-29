@@ -148,6 +148,21 @@
     if (dn) h1.append(document.createTextNode(dn)); else h1.append(el('span', 'at', '@'), document.createTextNode(p.username));
     hero.append(stage(avatar(p)), h1);
     if (dn) hero.append(el('div', 'pf-handle', '@' + p.username));
+    if (typeof p.did === 'string' && /^\d{15,22}$/.test(p.did) && dn) {
+      // Discord presence through Lanyard (works when the person is in the Lanyard Discord server)
+      const pr = el('div', 'pf-presence'), dot = el('i'), tx = el('span', '', ''); pr.hidden = true; pr.append(dot, tx); hero.append(pr);
+      const LBL = { online: 'Online', idle: 'Idle', dnd: 'Do not disturb', offline: 'Offline' };
+      const poll = () => {
+        if (document.hidden) return;
+        fetch('https://api.lanyard.rest/v1/users/' + p.did).then(r => r.json()).then(j => {
+          const d = j && j.success && j.data; if (!d) { pr.hidden = true; return; }
+          const st = LBL[d.discord_status] ? d.discord_status : 'offline', cs = (d.activities || []).find(a => a.type === 4);
+          pr.className = 'pf-presence ' + st; pr.hidden = false;
+          tx.textContent = LBL[st] + (cs && cs.state ? ' \u00b7 ' + String(cs.state).slice(0, 40) : '');
+        }).catch(() => {});
+      };
+      poll(); const pt = setInterval(() => { if (!document.body.contains(pr)) clearInterval(pt); else poll(); }, 30000);
+    }
     if (typeof p.status === 'string' && p.status.trim()) { const st = el('div', 'pf-status'); st.append(el('i'), document.createTextNode(p.status.trim().slice(0, 32))); hero.append(st); }
     const row = el('div', 'brow');
     (Array.isArray(p.badges) ? p.badges : []).filter(k => BDG[k]).slice(0, 5).forEach(k => { const t = el('span', 'btag'); t.append(badgeSvg(k), document.createTextNode(BDG[k][0])); row.append(t); });

@@ -339,7 +339,7 @@ $('unBtn').onclick = async () => {
     const { data, error } = await sb.rpc('change_username', { n });
     if (error || !data) throw error || 0;
     if (data.ok) {
-      const nm = data.username; $('meName').textContent = nm; $('meHandle').textContent = '@' + nm; $('avLetter').textContent = nm.charAt(0); $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
+      const nm = data.username; $('meName').textContent = nm; $('meHandle').textContent = '@' + nm; if (typeof discView === 'function') discView(); $('avLetter').textContent = nm.charAt(0); $('pgView').href = 'profile.html?u=' + encodeURIComponent(nm);
       $('unNew').value = ''; saveProfile(nm, hueNow()); note('mUn', 'Done. You are now @' + nm + '.', 'ok');
     } else note('mUn', { wait: 'You changed it recently. Try again in ' + data.days + ' day' + (data.days === 1 ? '' : 's') + '.', taken: 'That name is not available.', same: 'That is already your name.', invalid: 'Use 3 to 20 letters, numbers or _.', login: 'Log in first.' }[data.error] || 'Could not change it.');
   } catch (e) { note('mUn', 'Could not change it. Try again in a moment.'); }
@@ -392,7 +392,7 @@ function enter(user) {
   $('avPath').setAttribute('d', SHAPES[si]); $('av').style.setProperty('--avc', 'hsl(' + hue + ' 80% 42%)');
   curUser = user; if ($('discPhoto')) $('discPhoto').hidden = !hasDiscord(); if (hasDiscord() && sb) { sb.rpc('claim_discord_badge').then(r => { if (r && r.data === true && !curBadges.includes('discord')) { curBadges.push('discord'); renderMyBadges(); } }).catch(() => {}); } loadPage(user); sb.from('user_badges').select('badge').then(r => { curBadges = ((r && r.data) || []).map(x => x.badge).filter(k => BDG[k]); renderMyBadges(); if ($('meName').textContent !== 'friend') saveProfile($('meName').textContent, hueNow()); }).catch(() => {});
   sb.from('profiles').select('username,avatar_shape,avatar_hue,avatar_ver').eq('id', user.id).maybeSingle().then(r => {
-    if (r && r.data) { const p = r.data; $('meName').textContent = p.username; $('meHandle').textContent = '@' + p.username; $('avLetter').textContent = p.username.charAt(0);
+    if (r && r.data) { const p = r.data; $('meName').textContent = p.username; $('meHandle').textContent = '@' + p.username; if (typeof discView === 'function') discView(); $('avLetter').textContent = p.username.charAt(0);
       if (p.avatar_shape != null) $('avPath').setAttribute('d', SHAPES[p.avatar_shape % SHAPES.length]); if (p.avatar_hue != null) $('av').style.setProperty('--avc', 'hsl(' + p.avatar_hue + ' 80% 42%)');
       curVer = Number.isSafeInteger(p.avatar_ver) ? p.avatar_ver : null; showPhoto(); saveProfile(p.username, p.avatar_hue != null ? p.avatar_hue : 217); say('Hi, ' + p.username + '!'); }
   }).catch(() => {}).then(() => { const u = photoUrl(); if (u) { const pi = new Image(); pi.onload = pi.onerror = done; pi.src = u; } else done(); });
