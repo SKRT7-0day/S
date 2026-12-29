@@ -392,6 +392,13 @@ function googleGo(msgId) {
     .catch(() => note(msgId, 'Google sign-in is not available yet.'));
 }
 document.querySelectorAll('[data-google]').forEach(b => { b.onclick = () => googleGo(b.parentElement.querySelector('.msg[id^="mGoogle"]').id); });
+function discordGo(msgId) {
+  if (!sb) return note(msgId, 'The account service is not available right now.');
+  sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.origin + location.pathname, scopes: 'identify email' } })
+    .then(r => { if (r && r.error) note(msgId, 'Discord sign-in is not available yet.'); })
+    .catch(() => note(msgId, 'Discord sign-in is not available yet.'));
+}
+document.querySelectorAll('[data-discord]').forEach(b => { b.onclick = () => discordGo(b.nextElementSibling.id); });
 $('fLogin').onsubmit = async e => {
   e.preventDefault(); const f = e.target, email = $('lEmail').value.trim(), pw = $('lPass').value;
   if (!okEmail(email)) return note('mLogin', 'Enter the email you signed up with.');
