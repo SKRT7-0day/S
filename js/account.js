@@ -220,6 +220,7 @@ let discOn = false, discName = '', discAv = '';
 const DC_AV = /^https:\/\/cdn\.discordapp\.com\/avatars\/\d+\/[\w.\-]+(\?[\w=&]*)?$/;
 function uname() { return $('meName').dataset.u || $('meName').textContent; }
 function discView() { const h = $('meHandle'), n = $('meName'); if (n.dataset.shown !== n.textContent) n.dataset.u = n.textContent; n.textContent = (discOn && discName) ? discName : n.dataset.u; n.dataset.shown = n.textContent; h.textContent = h.textContent.split(' · ')[0]; showPhoto(); saveProfile(uname(), +($('av').style.getPropertyValue('--avc').match(/\d+/) || [217])[0]); }
+function r_did() { try { const i = (curUser.identities || []).find(x => x.provider === 'discord'); return (i && (i.identity_data.provider_id || i.identity_data.sub)) || ''; } catch (e) { return ''; } }
 function hasDiscord() { return !!(curUser && (curUser.identities || []).some(i => i.provider === 'discord')); }
 function discLabel() { const dp = $('discPhoto'); if (dp) dp.querySelector('span').textContent = discOn ? 'Use mine' : 'Use Discord'; }
 if ($('discPhoto')) $('discPhoto').onclick = async () => {
@@ -377,7 +378,7 @@ function loadPage(user) {
     $('bio').value = typeof p.bio === 'string' ? p.bio : ''; $('bioN').textContent = $('bio').value.length;
     (Array.isArray(p.links) ? p.links : []).slice(0, 5).forEach(l => { if (l && typeof l.k === 'string' && typeof l.h === 'string') addRow(l.k, l.h); });
     games = (Array.isArray(p.games) ? p.games : []).filter(g => g && typeof g.n === 'string').slice(0, 6).map(g => Number.isInteger(g.a) && g.a > 0 ? { n: g.n, a: g.a } : { n: g.n }); renderGames();
-    discOn = p.discord_on === true; discName = p.discord_name || ''; discAv = p.discord_avatar || ''; discLabel(); discView(); setVis(p.is_public !== false); setListed(p.listed !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
+    discOn = p.discord_on === true; discName = p.discord_name || ''; discAv = p.discord_avatar || ''; discLabel(); discView(); if (discOn && sb) { sb.rpc('set_discord_profile', { p_on: true }).then(r => { if (r && r.data) { discName = r.data.name || discName; discAv = r.data.avatar || discAv; discView(); } }); fetch('https://api.lanyard.rest/v1/users/' + (r_did()) ).then(x => x.json()).then(j => { const u = j && j.success && j.data && j.data.discord_user; if (u && u.avatar && /^\w+$/.test(u.avatar)) { discAv = 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.' + (u.avatar.startsWith('a_') ? 'gif' : 'png') + '?size=256'; if (u.username) discName = u.global_name || discName; discView(); } }).catch(() => {}); } setVis(p.is_public !== false); setListed(p.listed !== false); setTheme(p.theme); $('stIn').value = typeof p.status === 'string' ? p.status : ''; if (Number.isInteger(p.views)) { const pv = $('pgViews'); pv.textContent = 'Your page has ' + p.views + (p.views === 1 ? ' view' : ' views') + ' (each browser counts once).'; pv.hidden = false; } if (p.username) $('pgView').href = 'profile.html?u=' + encodeURIComponent(p.username);
   }).catch(() => {});
 }
 

@@ -156,6 +156,7 @@
         if (document.hidden) return;
         fetch('https://api.lanyard.rest/v1/users/' + p.did).then(r => r.json()).then(j => {
           const d = j && j.success && j.data; if (!d) { pr.hidden = true; return; }
+          const du = d.discord_user; if (du && du.avatar && /^[\w]+$/.test(du.avatar)) { const im = document.querySelector('svg.pa image'), nu = 'https://cdn.discordapp.com/avatars/' + p.did + '/' + du.avatar + '.' + (du.avatar.startsWith('a_') ? 'gif' : 'png') + '?size=256'; if (im && im.getAttribute('href') !== nu) im.setAttribute('href', nu); }
           const st = LBL[d.discord_status] ? d.discord_status : 'offline', cs = (d.activities || []).find(a => a.type === 4);
           pr.className = 'pf-presence ' + st; pr.hidden = false;
           tx.textContent = LBL[st] + (cs && cs.state ? ' \u00b7 ' + String(cs.state).slice(0, 40) : '');
