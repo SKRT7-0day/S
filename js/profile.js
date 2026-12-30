@@ -35,7 +35,7 @@
     const s = Number.isSafeInteger(p.shape) && p.shape >= 0 ? p.shape : 0, hue = Number.isFinite(+p.hue) ? Math.max(0, Math.min(360, +p.hue)) : 217;
     const DC_RE = /^https:\/\/cdn\.discordapp\.com\/avatars\/\d+\/[\w.\-]+(\?[\w=&]*)?$/;
     let img = (Number.isSafeInteger(p.ver) && p.ver > 0 && /^[0-9a-f-]{36}$/.test(p.id || '')) ? 'https://skrt7-upload.xdbronah.workers.dev/a/' + p.id + '.jpg?v=' + p.ver : '';
-    if (typeof p.davatar === 'string' && DC_RE.test(p.davatar)) img = p.davatar;
+    if (typeof p.davatar === 'string' && DC_RE.test(p.davatar)) img = p.davatar; try { const cv = localStorage.getItem('skrt_dav_' + p.did) || ''; if (p.davatar && DC_RE.test(cv)) img = cv; } catch (e) {}
     const okImg = u => IMG_RE.test(u) || DC_RE.test(u);
     const d = img && okImg(img) ? PHOTO_SH[s % PHOTO_SH.length] : SHAPES[s % SHAPES.length];
     const svg = sv('svg', { class: 'pa', viewBox: '0 0 100 100', role: 'img', 'aria-label': p.username }), defs = sv('defs', {}), cp = sv('clipPath', { id: 'pfClip' });
@@ -156,7 +156,7 @@
         if (document.hidden) return;
         fetch('https://api.lanyard.rest/v1/users/' + p.did).then(r => r.json()).then(j => {
           const d = j && j.success && j.data; if (!d) { pr.hidden = true; return; }
-          const du = d.discord_user; if (du && du.avatar && /^[\w]+$/.test(du.avatar)) { const im = document.querySelector('svg.pa image'), nu = 'https://cdn.discordapp.com/avatars/' + p.did + '/' + du.avatar + '.' + (du.avatar.startsWith('a_') ? 'gif' : 'png') + '?size=256'; if (im && im.getAttribute('href') !== nu) im.setAttribute('href', nu); }
+          const du = d.discord_user; if (du && du.avatar && /^[\w]+$/.test(du.avatar)) { const im = document.querySelector('svg.pa image'), nu = 'https://cdn.discordapp.com/avatars/' + p.did + '/' + du.avatar + '.' + (du.avatar.startsWith('a_') ? 'gif' : 'png') + '?size=256'; if (im && im.getAttribute('href') !== nu) im.setAttribute('href', nu); try { localStorage.setItem('skrt_dav_' + p.did, nu); } catch (e) {} }
           const st = LBL[d.discord_status] ? d.discord_status : 'offline', cs = (d.activities || []).find(a => a.type === 4);
           pr.className = 'pf-presence ' + st; pr.hidden = false;
           tx.textContent = LBL[st] + (cs && cs.state ? ' \u00b7 ' + String(cs.state).slice(0, 40) : '');
