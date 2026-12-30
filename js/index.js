@@ -325,7 +325,7 @@
       build();
     })();
 
-    // "word!" key: the headline blurs away, a kind sentence blurs in (last word in a box), then the name comes back
+    // "world!" key: the headline blurs away, a kind sentence blurs in (last word in a box), then the name comes back
     (function () {
       const btn = document.getElementById('wordBtn'), main = document.querySelector('.h1-main'), say = document.getElementById('h1Say');
       if (!btn || !main || !say) return;
