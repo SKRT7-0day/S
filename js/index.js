@@ -325,7 +325,7 @@
       build();
     })();
 
-    // "world!" key: the headline blurs away, a kind sentence blurs in (last word in a box), then the name comes back
+    // "word!" key: the headline blurs away, a kind sentence blurs in (last word in a box), then the name comes back
     (function () {
       const btn = document.getElementById('wordBtn'), main = document.querySelector('.h1-main'), say = document.getElementById('h1Say');
       if (!btn || !main || !say) return;
@@ -351,6 +351,7 @@
         await wait(idx * 40 + 800 + 1800);
         say.classList.remove('on'); say.classList.add('off');
         await wait(550);
+        say.className = 'h1-say'; say.textContent = '';
         main.classList.remove('out'); main.classList.add('back');
         await wait(900);
         say.className = 'h1-say'; say.textContent = ''; main.classList.remove('back');
