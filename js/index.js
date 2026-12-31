@@ -325,37 +325,29 @@
       build();
     })();
 
-    // "word!" key: the headline blurs away, a kind sentence blurs in (last word in a box), then the name comes back
+    // "word!" key: tap it and it falls off the line (with a little bounce); the name then slides to the middle. It stays that way until you tap the name.
     (function () {
-      const btn = document.getElementById('wordBtn'), main = document.querySelector('.h1-main'), say = document.getElementById('h1Say');
-      if (!btn || !main || !say) return;
-      const phrases = ['Welcome, friend', 'Glad you stopped by', 'Make yourself at home', 'You made my day', 'Stay a while', 'Good things are coming'];
-      let n = 0, busy = false;
-      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const btn = document.getElementById('wordBtn'), main = document.querySelector('.h1-main');
+      if (!btn || !main) return;
+      const KEY = 'skrt_fell', wait = ms => new Promise(r => setTimeout(r, ms));
+      let busy = false, fell = false;
+      try { fell = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      if (fell) main.classList.add('fell');
+      const save = v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} };
       btn.addEventListener('click', async () => {
-        if (busy) return; busy = true;
-        const text = phrases[n++ % phrases.length], words = text.split(' ');
-        main.classList.remove('ret'); main.classList.add('out');
-        await wait(450);
-        say.className = 'h1-say'; say.textContent = '';
-        const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text; say.appendChild(sr);
-        let idx = 0;
-        words.forEach((word, wi) => {
-          const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
-          if (wi === words.length - 1) { w.classList.add('key'); w.style.setProperty('--b', idx); }
-          [...word].forEach(ch => { const s = document.createElement('i'); s.textContent = ch; s.style.setProperty('--i', idx++); w.appendChild(s); });
-          say.appendChild(w);
-          if (wi < words.length - 1) { say.appendChild(document.createTextNode(' ')); idx++; }
-        });
-        say.classList.add('on');
-        await wait(idx * 40 + 800 + 1800);
-        say.classList.remove('on'); say.classList.add('off');
-        await wait(550);
-        say.className = 'h1-say'; say.textContent = '';
-        main.classList.remove('out'); main.classList.add('ret');
+        if (busy || main.classList.contains('fell')) return; busy = true;
+        const w = btn.offsetWidth; btn.style.width = w + 'px';
+        main.classList.add('falling');
         await wait(900);
-        say.className = 'h1-say'; say.textContent = ''; main.classList.remove('ret');
-        busy = false;
+        main.classList.add('fell');           // squeezes the gap so the name glides to the middle
+        await wait(650);
+        main.classList.remove('falling'); fell = true; save(true); busy = false;
+      });
+      main.addEventListener('click', async e => {
+        if (busy || !main.classList.contains('fell') || e.target === btn) return; busy = true;
+        main.classList.add('rising'); main.classList.remove('fell');
+        await wait(700);
+        main.classList.remove('rising'); btn.style.width = ''; fell = false; save(false); busy = false;
       });
     })();
 
