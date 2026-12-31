@@ -456,6 +456,7 @@
     button.key:active { transform: translateY(.1em); box-shadow: 0 0 0 var(--sky-edge), 0 .03em 0 var(--wave-base); }
     button.key:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
     #nameHead .key { white-space: nowrap; overflow: hidden; transition: width .65s var(--ease-emph), padding .65s var(--ease-emph), margin .65s var(--ease-emph), opacity .4s; }
+    #nameHead .h1-main.done .key { animation: none; }
     #nameHead .h1-main.falling .key { overflow: visible; animation: key-fall .9s cubic-bezier(.55,0,.9,.6) forwards; pointer-events: none; }
     #nameHead .h1-main.fell .key { width: 0 !important; padding-left: 0; padding-right: 0; margin-left: 0; opacity: 0; pointer-events: none; }
     #nameHead .h1-main.fell { cursor: pointer; }
