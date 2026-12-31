@@ -335,7 +335,7 @@
       btn.addEventListener('click', async () => {
         if (busy) return; busy = true;
         const text = phrases[n++ % phrases.length], words = text.split(' ');
-        main.classList.remove('back'); main.classList.add('out');
+        main.classList.remove('ret'); main.classList.add('out');
         await wait(450);
         say.className = 'h1-say'; say.textContent = '';
         const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text; say.appendChild(sr);
@@ -352,9 +352,9 @@
         say.classList.remove('on'); say.classList.add('off');
         await wait(550);
         say.className = 'h1-say'; say.textContent = '';
-        main.classList.remove('out'); main.classList.add('back');
+        main.classList.remove('out'); main.classList.add('ret');
         await wait(900);
-        say.className = 'h1-say'; say.textContent = ''; main.classList.remove('back');
+        say.className = 'h1-say'; say.textContent = ''; main.classList.remove('ret');
         busy = false;
       });
     })();
