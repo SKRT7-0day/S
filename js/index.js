@@ -488,7 +488,7 @@
           var ms = new Date(year, 0, 1) - new Date(), days = Math.ceil(ms / 864e5);
           tx2.textContent = ''; var b = document.createElement('b');
           if (ms <= 0) { b.textContent = 'Happy ' + year; tx2.appendChild(b); }
-          else { b.textContent = year; tx2.appendChild(b); tx2.appendChild(document.createTextNode(' · ' + (days <= 1 ? 'tonight' : days + ' days to go'))); }
+          else { b.textContent = year; tx2.appendChild(b); tx2.appendChild(document.createTextNode(' · ' + (ms < 36e5 ? 'in ' + Math.max(1, Math.ceil(ms / 6e4)) + ' min' : ms < 864e5 ? 'in ' + Math.ceil(ms / 36e5) + ' hours' : days + ' days to go'))); }
         }; upd(); setInterval(upd, 60000);
         chip.addEventListener('click', function () { var r = chip.getBoundingClientRect(); pop(r.left + 28, r.top + 20); pop(r.right - 30, r.top + 20); });
         about.insertBefore(chip, h1);
