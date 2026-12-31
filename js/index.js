@@ -332,7 +332,7 @@
       const KEY = 'skrt_fell', wait = ms => new Promise(r => setTimeout(r, ms));
       let busy = false, fell = false;
       try { fell = localStorage.getItem(KEY) === '1'; } catch (e) {}
-      if (fell) main.classList.add('fell');
+      if (fell) main.classList.add('fell', 'done');
       const save = v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} };
       btn.addEventListener('click', async () => {
         if (busy || main.classList.contains('fell')) return; busy = true;
@@ -341,13 +341,13 @@
         await wait(900);
         main.classList.add('fell');           // squeezes the gap so the name glides to the middle
         await wait(650);
-        main.classList.remove('falling'); fell = true; save(true); busy = false;
+        main.classList.add('done'); main.classList.remove('falling'); fell = true; save(true); busy = false;
       });
       main.addEventListener('click', async e => {
         if (busy || !main.classList.contains('fell') || e.target === btn) return; busy = true;
         main.classList.add('rising'); main.classList.remove('fell');
         await wait(700);
-        main.classList.remove('rising'); btn.style.width = ''; fell = false; save(false); busy = false;
+        main.classList.add('done'); main.classList.remove('rising'); btn.style.width = ''; fell = false; save(false); busy = false;
       });
     })();
 
