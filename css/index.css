@@ -460,7 +460,7 @@
     .h1-say { pointer-events: none; }
     .h1-say:empty { display: none; }
     .h1-main.out  { animation: main-out .5s ease-in forwards; pointer-events: none; }
-    .h1-main.back { animation: main-in .85s var(--ease-emph) backwards; }
+    .h1-main.ret { animation: main-in .85s var(--ease-emph) backwards; }
     @keyframes main-out { to { opacity: 0; filter: blur(14px); transform: translateY(-10px) scale(.96); } }
     @keyframes main-in  { from { opacity: 0; filter: blur(14px); transform: translateY(10px) scale(.96); } }
     .h1-say .w { display: inline-block; white-space: nowrap; }
@@ -476,7 +476,7 @@
     @keyframes box-out { to { opacity: 0; transform: scale(.9); } }
     @media (prefers-reduced-motion: reduce) {
       .h1-main.out { animation: none; opacity: 0; }
-      .h1-main.back { animation: none; }
+      .h1-main.ret { animation: none; }
       .h1-say.on i { animation: none; opacity: 1; transform: none; }
       .h1-say.on .key { animation: none; }
       .h1-say.off i { animation: none; opacity: 0; }
