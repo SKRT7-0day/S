@@ -737,7 +737,8 @@ button.key:active { transform: none; }
 .sb-r3 { top: 70%; }
 .sb-track { position: absolute; left: 0; top: 0; display: flex; gap: 12px; width: max-content; will-change: transform; animation: sbMove 40s linear infinite; }
 .sb-r2 .sb-track { animation-direction: reverse; }
-.sb-chip { display: inline-flex; align-items: center; gap: 8px; height: 68px; padding: 0 22px 0 10px; border-radius: 34px; background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; font: 700 1rem "Google Sans Flex","Readex Pro",sans-serif; white-space: nowrap; }
+.sb-chip { display: inline-flex; align-items: center; gap: 8px; height: 68px; padding: 0 22px 0 9px; border-radius: 22px; background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; font: 700 1rem "Google Sans Flex","Readex Pro",sans-serif; white-space: nowrap; }
 .sb-ic { width: 50px; height: 50px; flex: none; border-radius: 18px; object-fit: cover; display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-cont); font-weight: 800; }
 @keyframes sbMove { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .sb-track { animation: none; } }
+.sb-badge { display: inline-flex; flex: none; margin-inline-start: -2px; }
