@@ -607,3 +607,17 @@ button.key:active { transform: none; }
   .top .back-btn{font-size:0;gap:0;width:48px;padding:0;justify-content:center;margin-left:0}
   .top .back-btn .mi{font-size:22px}
 }
+
+/* choose from my Discord servers */
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 4px; }
+.pick-note { font-size: .8rem; color: var(--on-surface-variant, #8a8f98); }
+.pick-list { display: grid; gap: 6px; margin: 10px 0; max-height: 340px; overflow: auto; padding: 4px; border-radius: 20px; background: var(--surface-container, rgba(127,127,127,.1)); }
+.pick-head { margin: 6px 10px 2px; font-weight: 650; font-size: .88rem; }
+.pick-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border: 0; border-radius: 16px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background .2s, border-radius .3s; }
+.pick-item:hover, .pick-item:focus-visible { background: var(--primary-container); border-radius: 22px; outline: none; }
+.pick-item.on { background: var(--primary-container); }
+.pick-ic { width: 40px; height: 40px; flex: none; border-radius: 14px; object-fit: cover; display: grid; place-items: center; background: var(--surface-container-high, rgba(127,127,127,.2)); font-weight: 800; }
+.pick-txt { display: grid; min-width: 0; flex: 1; }
+.pick-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-meta { font-size: .78rem; opacity: .7; }
+.owner-crown { display: inline-flex; align-items: center; flex-shrink: 0; }
