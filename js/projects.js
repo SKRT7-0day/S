@@ -561,6 +561,7 @@
         code: s.code || s.invite_code || s.invite || '',
         online: s.online ?? s.online_count ?? s.presence_count ?? s.approximate_presence_count ?? '?',
         total: s.total ?? s.member_count ?? s.total_members ?? s.approximate_member_count ?? '?',
+        owner_verified: s.owner_verified === true,
         tag: s.tag || null,
         tag_badge: s.tag_badge || s.tagBadge || s.tag_badge_url || null,
         description: s.description || s.server_description || null
@@ -603,6 +604,7 @@
     const CHECK_GLYPH = '<path d="M7.7 12.4l3 3 5.7-6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
     const PARTNER_GLYPH = '<path d="M7.1 13.6c1.4 2.2 4.2 2.4 5.7.5l3.1-3.9M8.7 10.3l2.3 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 
+    const CROWN_HTML = '<span class="owner-crown" title="Owner of this server" aria-label="Owner"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5z" fill="#F9C74F"/></svg></span>';
     function guildBadgeSVG(server, size) {
       if (!server.verified && !server.partnered) return '';
       const partner = !!server.partnered;
@@ -790,6 +792,7 @@
           <div class="server-name-row">
             <p class="server-name">${escapeHtml(server.name)}</p>
             ${guildBadgeSVG(server, 18)}
+            ${server.owner_verified ? CROWN_HTML : ''}
             ${tagHTML}
           </div>
           <div class="server-meta">
@@ -1476,6 +1479,7 @@
         resetTurnstile();
       };
 
+      let picked = null;   // { id, name, token, owner } after choosing a server from the Discord list
       const MAX_TRIES = 3;
       const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const post = async (code, token) => {
@@ -1484,7 +1488,7 @@
         const res = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + at },
-          body: JSON.stringify({ code, turnstileToken: token })
+          body: JSON.stringify({ code, turnstileToken: token, guildToken: picked ? picked.token : undefined })
         });
         const data = await res.json().catch(() => ({}));
         return { res, data };
@@ -1518,6 +1522,7 @@
             justAddedCode = newServer.code;
             fireConfetti();
             input.value = '';
+            picked = null; pickList.hidden = true; pickList.textContent = '';
             loadMine();
 
             allServersCache = allServersCache.filter(s => s.code !== newServer.code);
@@ -1596,9 +1601,9 @@
       };
       let myCode = '';
       window.loadMine = async function () {
-        if (!loggedIn()) { mine.hidden = true; addRow.hidden = false; return; }
+        if (!loggedIn()) { mine.hidden = true; addRow.hidden = false; pickRow.hidden = false; return; }
         const { res, data } = await authPost('my-server');
-        if (!res.ok || !data.server) { mine.hidden = true; addRow.hidden = false; return; }
+        if (!res.ok || !data.server) { mine.hidden = true; addRow.hidden = false; pickRow.hidden = false; return; }
         const sv = data.server;
         myCode = sv.code || '';
         document.getElementById('msName').textContent = sv.name || '';
@@ -1607,8 +1612,52 @@
         if (sv.icon && /^https:\/\/cdn\.discordapp\.com\//.test(sv.icon)) { ic.src = sv.icon; ic.hidden = false; } else { ic.hidden = true; }
         document.getElementById('msDesc').value = sv.description || '';
         document.getElementById('msCode').value = 'https://discord.gg/' + myCode;
-        mine.hidden = false; addRow.hidden = true; statusEl.textContent = ''; statusEl.className = 'add-server-status';
+        mine.hidden = false; addRow.hidden = true; pickRow.hidden = true; pickList.hidden = true; statusEl.textContent = ''; statusEl.className = 'add-server-status';
       };
+
+      // ── choose from my Discord servers (needs the "guilds" permission; the list is shown once and never stored) ──
+      const pickBtn = document.getElementById('pickBtn'), pickList = document.getElementById('pickList'), pickRow = document.getElementById('pickRow');
+      const DC_ICON = /^[a-zA-Z0-9_]{1,40}$/;
+      const startPick = () => {
+        const back = location.origin + location.pathname + '?openServers=1';
+        location.href = SUPABASE_URL + '/auth/v1/authorize?provider=discord&scopes=' + encodeURIComponent('identify email guilds') + '&redirect_to=' + encodeURIComponent(back);
+      };
+      const showPickList = (guilds, token) => {
+        pickList.textContent = ''; pickList.hidden = false;
+        const head = document.createElement('p'); head.className = 'pick-head'; head.textContent = 'Pick your server, then paste its permanent invite link.'; pickList.appendChild(head);
+        guilds.sort((a, b) => (b.owner - a.owner) || String(a.name).localeCompare(String(b.name)));
+        guilds.forEach((g) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'pick-item';
+          const ic = document.createElement(g.icon && DC_ICON.test(g.icon) ? 'img' : 'span'); ic.className = 'pick-ic';
+          if (ic.tagName === 'IMG') { ic.alt = ''; ic.loading = 'lazy'; ic.src = 'https://cdn.discordapp.com/icons/' + g.id + '/' + g.icon + '.png?size=64'; } else ic.textContent = String(g.name || '?').charAt(0).toUpperCase();
+          const nm = document.createElement('span'); nm.className = 'pick-name'; nm.textContent = g.name;
+          const meta = document.createElement('span'); meta.className = 'pick-meta';
+          meta.textContent = Number.isFinite(g.approximate_member_count) ? g.approximate_member_count.toLocaleString('en-US') + ' members' : '';
+          const txt = document.createElement('span'); txt.className = 'pick-txt'; txt.append(nm, meta);
+          b.append(ic, txt);
+          if (g.owner) { const c = document.createElement('span'); c.innerHTML = CROWN_HTML; b.appendChild(c.firstChild); }
+          b.addEventListener('click', () => {
+            picked = { id: g.id, name: g.name, token, owner: !!g.owner };
+            pickList.querySelectorAll('.pick-item').forEach(x => x.classList.toggle('on', x === b));
+            statusEl.className = 'add-server-status success'; statusEl.textContent = 'Picked ' + g.name + (g.owner ? ' (you own it)' : '') + '. Now paste its invite link and press Add.';
+            input.placeholder = 'Invite link for ' + g.name; input.focus();
+          });
+          pickList.appendChild(b);
+        });
+      };
+      pickBtn.addEventListener('click', () => { if (!loggedIn()) { location.href = LOGIN_URL; return; } startPick(); });
+      (async () => {
+        const m = location.hash.match(/provider_token=([^&]+)/); if (!m) return;
+        const token = decodeURIComponent(m[1]);
+        history.replaceState(null, '', location.pathname + '?openServers=1');   // never leave the token in the address bar
+        try {
+          const r = await fetch('https://discord.com/api/v10/users/@me/guilds?with_counts=true', { headers: { Authorization: 'Bearer ' + token } });
+          if (!r.ok) throw new Error(r.status);
+          const list = await r.json();
+          if (Array.isArray(list)) showPickList(list.filter(g => g && /^\d{5,25}$/.test(String(g.id))), token);
+        } catch (e) { statusEl.className = 'add-server-status error'; statusEl.textContent = 'Could not load your Discord servers. Try again.'; }
+      })();
+
       document.getElementById('msEdit').addEventListener('click', () => { msForm.hidden = !msForm.hidden; setMsg(msStatus, '', ''); });
       document.getElementById('msCancel').addEventListener('click', () => { msForm.hidden = true; });
       msForm.addEventListener('submit', async (e) => {
