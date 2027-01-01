@@ -533,6 +533,7 @@
       }
       var half = Math.ceil(rows.length / 2), a = rows.slice(0, half), b2 = rows.slice(half).concat(rows.slice(0, 2));
       var belts = [belt('sb-top', a), belt('sb-bot', b2)];
+      if (getComputedStyle(belts[0]).position !== 'absolute') { belts.forEach(function (x) { x.remove(); }); return; }   // stylesheet not loaded yet: show nothing rather than a mess
       var dur = Math.max(30, rows.length * 4);
       belts.forEach(function (b) { b.firstChild.style.animationDuration = dur + 's'; if (reduce) b.firstChild.style.animation = 'none'; });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { belts.forEach(function (b) { b.firstChild.style.animationPlayState = e.isIntersecting ? 'running' : 'paused'; }); }); }).observe(card);
