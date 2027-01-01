@@ -531,8 +531,15 @@
         for (var k = 0; k < 2; k++) list.forEach(function (s) { t.appendChild(chip(s)); });   // twice, so the loop has no gap
         b.appendChild(t); card.appendChild(b); return b;
       }
-      var half = Math.ceil(rows.length / 2), a = rows.slice(0, half), b2 = rows.slice(half).concat(rows.slice(0, 2));
-      var belts = [belt('sb-top', a), belt('sb-bot', b2)];
+      var per = Math.ceil(rows.length / 3), belts = [];
+      for (var r = 0; r < 3; r++) {
+        var part = rows.slice(r * per, r * per + per);
+        while (part.length < 6) part = part.concat(rows.slice(0, 6 - part.length));   // never a short row with big gaps
+        belts.push(belt('sb-r' + (r + 1), part));
+      }
+      var dur = Math.max(34, per * 6);
+      belts.forEach(function (b) { b.firstChild.style.animationDuration = dur + 's'; if (reduce) b.firstChild.style.animation = 'none'; });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { belts.forEach(function (b) { b.firstChild.style.animationPlayState = e.isIntersecting ? 'running' : 'paused'; }); }); }).observe(card);
       if (getComputedStyle(belts[0]).position !== 'absolute') { belts.forEach(function (x) { x.remove(); }); return; }   // stylesheet not loaded yet: show nothing rather than a mess
       var dur = Math.max(30, rows.length * 4);
       belts.forEach(function (b) { b.firstChild.style.animationDuration = dur + 's'; if (reduce) b.firstChild.style.animation = 'none'; });
