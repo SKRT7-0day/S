@@ -727,3 +727,16 @@ button.key:active { transform: translateY(2px) scale(.97); box-shadow: inset 0 3
 button.sc-chip:active,
 button.key:active { transform: none; }
 }
+
+/* servers drifting behind the "Add your server" card */
+.stages .feature { overflow: visible; }
+.sb { position: absolute; left: 22px; right: 22px; height: 30px; overflow: hidden; pointer-events: none; z-index: -1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.sb-top { top: -30px; }
+.sb-bot { bottom: -30px; }
+.sb-track { position: absolute; left: 0; display: flex; gap: 10px; width: max-content; will-change: transform; animation: sbMove 40s linear infinite; }
+.sb-top .sb-track { top: 0; }
+.sb-bot .sb-track { top: -26px; animation-direction: reverse; }
+.sb-chip { display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px 0 8px; border-radius: 28px; background: var(--surface-container, rgba(127,127,127,.2)); color: var(--on-surface, inherit); font: 650 .82rem "Google Sans Flex","Readex Pro",sans-serif; white-space: nowrap; }
+.sb-ic { width: 40px; height: 40px; flex: none; border-radius: 14px; object-fit: cover; display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-cont); font-weight: 800; }
+@keyframes sbMove { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .sb-track { animation: none; } }
