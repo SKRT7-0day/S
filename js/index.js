@@ -508,6 +508,40 @@
 
 ;
 
+// Servers drifting past the "Add your server" card: two slow belts (top and bottom edge), half hidden behind the card.
+(function () {
+  try {
+    var card = document.querySelector('.stages .feature'); if (!card) return;
+    var SB = 'https://agorksddnpwhysojsmtu.supabase.co/rest/v1/discord_servers?select=name,icon&order=created_at.desc&limit=24';
+    var KEY = 'sb_publishable_6j06PssSHe4wTsv5PXp2JA_fKVS4DKa';
+    fetch(SB, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      rows = (rows || []).filter(function (s) { return s && s.name; });
+      if (rows.length < 3) return;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function chip(s) {
+        var c = document.createElement('span'); c.className = 'sb-chip';
+        var ic = document.createElement(s.icon && /^https:\/\/cdn\.discordapp\.com\//.test(s.icon) ? 'img' : 'span'); ic.className = 'sb-ic';
+        if (ic.tagName === 'IMG') { ic.alt = ''; ic.loading = 'lazy'; ic.decoding = 'async'; ic.src = s.icon; } else ic.textContent = String(s.name).charAt(0).toUpperCase();
+        var n = document.createElement('span'); n.className = 'sb-nm'; n.textContent = String(s.name).slice(0, 22);
+        c.append(ic, n); return c;
+      }
+      function belt(cls, list) {
+        var b = document.createElement('div'); b.className = 'sb ' + cls; b.setAttribute('aria-hidden', 'true');
+        var t = document.createElement('div'); t.className = 'sb-track';
+        for (var k = 0; k < 2; k++) list.forEach(function (s) { t.appendChild(chip(s)); });   // twice, so the loop has no gap
+        b.appendChild(t); card.appendChild(b); return b;
+      }
+      var half = Math.ceil(rows.length / 2), a = rows.slice(0, half), b2 = rows.slice(half).concat(rows.slice(0, 2));
+      var belts = [belt('sb-top', a), belt('sb-bot', b2)];
+      var dur = Math.max(30, rows.length * 4);
+      belts.forEach(function (b) { b.firstChild.style.animationDuration = dur + 's'; if (reduce) b.firstChild.style.animation = 'none'; });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { belts.forEach(function (b) { b.firstChild.style.animationPlayState = e.isIntersecting ? 'running' : 'paused'; }); }); }).observe(card);
+    }).catch(function () {});
+  } catch (e) {}
+})();
+
+;
+
 (function(){
   var KEY='skrt_ann1',ls=null;
   try{ if(localStorage.getItem(KEY)) return; }catch(e){}
