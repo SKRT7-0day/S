@@ -598,7 +598,8 @@ button.key:active { transform: none; }
 }
 
 /* Home button sits on the same row as the theme / login chips (icon only on small screens so they never overlap) */
-.thm-slot{margin-bottom:-60px}
+.thm-slot{margin-bottom:-60px;pointer-events:none}
+.thm-slot>*{pointer-events:auto}
 .container{padding-top:12px}
 .top{min-height:48px;display:flex;align-items:center}
 .top .back-btn{height:48px}
