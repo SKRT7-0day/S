@@ -512,16 +512,17 @@
 (function () {
   try {
     var card = document.querySelector('.stages .feature'); if (!card) return;
-    var SB = 'https://agorksddnpwhysojsmtu.supabase.co/rest/v1/discord_servers?select=name,icon&order=created_at.desc&limit=24';
+    var SB = 'https://agorksddnpwhysojsmtu.supabase.co/rest/v1/discord_servers?select=code,name,icon&order=created_at.desc&limit=24';
     var KEY = 'sb_publishable_6j06PssSHe4wTsv5PXp2JA_fKVS4DKa';
     fetch(SB, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
       rows = (rows || []).filter(function (s) { return s && s.name; });
       if (rows.length < 3) return;
       var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       function chip(s) {
-        var c = document.createElement('span'); c.className = 'sb-chip';
+        var c = document.createElement('span'); c.className = 'sb-chip'; if (s.code) c.dataset.code = s.code;
         var ic = document.createElement(s.icon && /^https:\/\/cdn\.discordapp\.com\//.test(s.icon) ? 'img' : 'span'); ic.className = 'sb-ic';
-        if (ic.tagName === 'IMG') { ic.alt = ''; ic.loading = 'lazy'; ic.decoding = 'async'; ic.src = s.icon; } else ic.textContent = String(s.name).charAt(0).toUpperCase();
+        var letter = String(s.name).trim().charAt(0).toUpperCase() || '?';
+        if (ic.tagName === 'IMG') { ic.alt = ''; ic.loading = 'lazy'; ic.decoding = 'async'; ic.referrerPolicy = 'no-referrer'; ic.src = s.icon; ic.addEventListener('error', function () { var f = document.createElement('span'); f.className = 'sb-ic'; f.textContent = letter; if (ic.parentNode) ic.parentNode.replaceChild(f, ic); }); } else ic.textContent = letter;
         var n = document.createElement('span'); n.className = 'sb-nm'; n.textContent = String(s.name).slice(0, 22);
         c.append(ic, n); return c;
       }
@@ -540,6 +541,38 @@
       var dur = Math.max(34, per * 6);
       belts.forEach(function (b) { b.firstChild.style.animationDuration = dur + 's'; if (reduce) b.firstChild.style.animation = 'none'; });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { belts.forEach(function (b) { b.firstChild.style.animationPlayState = e.isIntersecting ? 'running' : 'paused'; }); }); }).observe(card);
+      // verified / partner badges: asked from Discord once, then remembered for 12 hours
+    var ROSETTE_PATH = "M23.05 12.00 L23.02 12.29 L22.92 12.57 L22.76 12.85 L22.55 13.11 L22.29 13.35 L21.99 13.58 L21.68 13.79 L21.35 13.99 L21.03 14.17 L20.72 14.34 L20.43 14.50 L20.19 14.66 L19.98 14.83 L19.82 15.00 L19.71 15.20 L19.66 15.41 L19.64 15.65 L19.67 15.91 L19.73 16.20 L19.82 16.51 L19.91 16.85 L20.02 17.21 L20.11 17.57 L20.18 17.95 L20.23 18.32 L20.24 18.67 L20.21 19.01 L20.13 19.32 L19.99 19.59 L19.81 19.81 L19.59 19.99 L19.32 20.13 L19.01 20.21 L18.67 20.24 L18.32 20.23 L17.95 20.18 L17.57 20.11 L17.21 20.02 L16.85 19.91 L16.51 19.82 L16.20 19.73 L15.91 19.67 L15.65 19.64 L15.41 19.66 L15.20 19.71 L15.00 19.82 L14.83 19.98 L14.66 20.19 L14.50 20.43 L14.34 20.72 L14.17 21.03 L13.99 21.35 L13.79 21.68 L13.58 21.99 L13.35 22.29 L13.11 22.55 L12.85 22.76 L12.57 22.92 L12.29 23.02 L12.00 23.05 L11.71 23.02 L11.43 22.92 L11.15 22.76 L10.89 22.55 L10.65 22.29 L10.42 21.99 L10.21 21.68 L10.01 21.35 L9.83 21.03 L9.66 20.72 L9.50 20.43 L9.34 20.19 L9.17 19.98 L9.00 19.82 L8.80 19.71 L8.59 19.66 L8.35 19.64 L8.09 19.67 L7.80 19.73 L7.49 19.82 L7.15 19.91 L6.79 20.02 L6.43 20.11 L6.05 20.18 L5.68 20.23 L5.33 20.24 L4.99 20.21 L4.68 20.13 L4.41 19.99 L4.19 19.81 L4.01 19.59 L3.87 19.32 L3.79 19.01 L3.76 18.67 L3.77 18.32 L3.82 17.95 L3.89 17.57 L3.98 17.21 L4.09 16.85 L4.18 16.51 L4.27 16.20 L4.33 15.91 L4.36 15.65 L4.34 15.41 L4.29 15.20 L4.18 15.00 L4.02 14.83 L3.81 14.66 L3.57 14.50 L3.28 14.34 L2.97 14.17 L2.65 13.99 L2.32 13.79 L2.01 13.58 L1.71 13.35 L1.45 13.11 L1.24 12.85 L1.08 12.57 L0.98 12.29 L0.95 12.00 L0.98 11.71 L1.08 11.43 L1.24 11.15 L1.45 10.89 L1.71 10.65 L2.01 10.42 L2.32 10.21 L2.65 10.01 L2.97 9.83 L3.28 9.66 L3.57 9.50 L3.81 9.34 L4.02 9.17 L4.18 9.00 L4.29 8.80 L4.34 8.59 L4.36 8.35 L4.33 8.09 L4.27 7.80 L4.18 7.49 L4.09 7.15 L3.98 6.79 L3.89 6.43 L3.82 6.05 L3.77 5.68 L3.76 5.33 L3.79 4.99 L3.87 4.68 L4.01 4.41 L4.19 4.19 L4.41 4.01 L4.68 3.87 L4.99 3.79 L5.33 3.76 L5.68 3.77 L6.05 3.82 L6.43 3.89 L6.79 3.98 L7.15 4.09 L7.49 4.18 L7.80 4.27 L8.09 4.33 L8.35 4.36 L8.59 4.34 L8.80 4.29 L9.00 4.18 L9.17 4.02 L9.34 3.81 L9.50 3.57 L9.66 3.28 L9.83 2.97 L10.01 2.65 L10.21 2.32 L10.42 2.01 L10.65 1.71 L10.89 1.45 L11.15 1.24 L11.43 1.08 L11.71 0.98 L12.00 0.95 L12.29 0.98 L12.57 1.08 L12.85 1.24 L13.11 1.45 L13.35 1.71 L13.58 2.01 L13.79 2.32 L13.99 2.65 L14.17 2.97 L14.34 3.28 L14.50 3.57 L14.66 3.81 L14.83 4.02 L15.00 4.18 L15.20 4.29 L15.41 4.34 L15.65 4.36 L15.91 4.33 L16.20 4.27 L16.51 4.18 L16.85 4.09 L17.21 3.98 L17.57 3.89 L17.95 3.82 L18.32 3.77 L18.67 3.76 L19.01 3.79 L19.32 3.87 L19.59 4.01 L19.81 4.19 L19.99 4.41 L20.13 4.68 L20.21 4.99 L20.24 5.33 L20.23 5.68 L20.18 6.05 L20.11 6.43 L20.02 6.79 L19.91 7.15 L19.82 7.49 L19.73 7.80 L19.67 8.09 L19.64 8.35 L19.66 8.59 L19.71 8.80 L19.82 9.00 L19.98 9.17 L20.19 9.34 L20.43 9.50 L20.72 9.66 L21.03 9.83 L21.35 10.01 L21.68 10.21 L21.99 10.42 L22.29 10.65 L22.55 10.89 L22.76 11.15 L22.92 11.43 L23.02 11.71Z";
+    var CHECK_GLYPH = '<path d="M7.7 12.4l3 3 5.7-6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    var PARTNER_GLYPH = '<path d="M7.1 13.6c1.4 2.2 4.2 2.4 5.7.5l3.1-3.9M8.7 10.3l2.3 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      function addBadge(code, partner) {
+        document.querySelectorAll('.sb-chip[data-code="' + code + '"]').forEach(function (ch) {
+          if (ch.querySelector('.sb-badge')) return;
+          var w = document.createElement('span'); w.className = 'sb-badge';
+          w.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ROSETTE_PATH + '" fill="#5865F2"/>' + (partner ? PARTNER_GLYPH : CHECK_GLYPH) + '</svg>';
+          ch.appendChild(w);
+        });
+      }
+      var CK = 'skrt_sbadge', store = {};
+      try { var sv = JSON.parse(localStorage.getItem(CK) || 'null'); if (sv && Date.now() - sv.t < 432e5) store = sv.d || {}; } catch (e) {}
+      var codes = rows.map(function (s) { return s.code; }).filter(function (c) { return c && /^[A-Za-z0-9-]{2,32}$/.test(c); }).filter(function (c, k, arr) { return arr.indexOf(c) === k; });
+      codes.forEach(function (c) { if (store[c]) addBadge(c, store[c] === 2); });
+      var todo = codes.filter(function (c) { return !(c in store); }), active = 0;
+      function next() {
+        while (active < 3 && todo.length) {
+          (function (c) {
+            active++;
+            fetch('https://discord.com/api/v10/invites/' + encodeURIComponent(c)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+              var f = (d && d.guild && d.guild.features) || [];
+              store[c] = f.indexOf('PARTNERED') > -1 ? 2 : f.indexOf('VERIFIED') > -1 ? 1 : 0;
+              if (store[c]) addBadge(c, store[c] === 2);
+            }).catch(function () {}).then(function () {
+              active--; if (!todo.length && !active) { try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: store })); } catch (e) {} } else next();
+            });
+          })(todo.shift());
+        }
+      }
+      next();
       if (getComputedStyle(belts[0]).position !== 'absolute') { belts.forEach(function (x) { x.remove(); }); return; }   // stylesheet not loaded yet: show nothing rather than a mess
       var dur = Math.max(30, rows.length * 4);
       belts.forEach(function (b) { b.firstChild.style.animationDuration = dur + 's'; if (reduce) b.firstChild.style.animation = 'none'; });
